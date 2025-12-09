@@ -4,9 +4,16 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import ru.kuzdikenov.game.client.GameClient;
+import ru.kuzdikenov.game.controller.MenuController;
+import ru.kuzdikenov.game.controller.ServerConnectController;
 import ru.kuzdikenov.game.model.Game;
 import ru.kuzdikenov.game.model.Room;
+import ru.kuzdikenov.game.service.RoomService;
+import ru.kuzdikenov.game.util.RandomGenerator;
 import ru.kuzdikenov.game.view.*;
+
+import java.util.Random;
 
 public class GameApplication extends Application {
 
@@ -17,6 +24,15 @@ public class GameApplication extends Application {
     private RoomView roomView;
     private GameView gameView;
 
+    private GameClient gameClient;
+
+    private RoomService roomService;
+
+    private MenuController menuController;
+
+
+    private Scene scene;
+
     public static void main(String[] args) {
         launch(args);
     }
@@ -24,23 +40,27 @@ public class GameApplication extends Application {
     @Override
     public void start(Stage stage) throws Exception {
 
-        BaseView.setGameApplication(this);
+        ApplicationContext.setGameApplication(this);
 
         serverConnectView = new ServerConnectView();
         menuView = new MenuView();
         roomView = new RoomView();
         gameView = new GameView();
 
-        root = new BorderPane();
+        gameClient = new GameClient(this);
 
-        Scene scene = new Scene(root, 400, 400);
+        roomService = new RoomService(new RandomGenerator(new Random()));
+
+        menuController = new MenuController(menuView, roomService);
+
+        root = new BorderPane();
+        scene = new Scene(root, 1000, 1000);
         stage.setTitle("Pixel Battle");
         stage.setOnCloseRequest(event -> System.exit(0));
         stage.setScene(scene);
-
         stage.show();
 
-        setView(serverConnectView);
+        setView(menuView);
     }
 
     public void setView(BaseView view) {
@@ -61,5 +81,13 @@ public class GameApplication extends Application {
 
     public GameView getGameView() {
         return gameView;
+    }
+
+    public GameClient getGameClient() {
+        return gameClient;
+    }
+
+    public RoomService getRoomService() {
+        return roomService;
     }
 }

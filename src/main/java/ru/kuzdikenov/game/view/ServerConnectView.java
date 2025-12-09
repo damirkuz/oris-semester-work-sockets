@@ -5,37 +5,52 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
-import javafx.scene.shape.Box;
-import javafx.scene.text.Text;
-import ru.kuzdikenov.game.model.User;
+import ru.kuzdikenov.game.controller.ServerConnectController;
 
 
 public class ServerConnectView extends BaseView {
 
+    private final Label nameLabel = new Label("Имя:");
+    private final Label hostLabel = new Label("Хост:");
+    private final Label portLabel = new Label("Порт:");
+    private final TextField name = new TextField();
+    private final TextField host = new TextField();
+    private final TextField port = new TextField();
+
+    private final Button connectButton = new Button("Подключиться");
+
     @Override
     public Parent createView() {
-        Pane root = new AnchorPane();
         VBox vBox = new VBox(5);
+        vBox.getChildren().addAll(nameLabel, name, hostLabel, host, portLabel, port, connectButton);
+        return new AnchorPane(vBox);
+    }
 
-        Label nameLabel = new Label("Имя:");
-        TextField name = new TextField();
-        Label hostLabel = new Label("Хост:");
-        TextField host = new TextField();
-        Label portLabel = new Label("Порт:");
-        TextField port = new TextField();
+    public Label getNameLabel() {
+        return nameLabel;
+    }
 
-        Button button = new Button("Подключиться");
+    public Label getHostLabel() {
+        return hostLabel;
+    }
 
-        button.setOnAction(event -> {
-            // TODO: реализовать проброс значений пользователя дальше
+    public Label getPortLabel() {
+        return portLabel;
+    }
 
+    public TextField getName() {
+        return name;
+    }
 
-            getGameApplication().setView(getGameApplication().getMenuView());
-        });
+    public TextField getHost() {
+        return host;
+    }
 
-        vBox.getChildren().addAll(nameLabel, name, hostLabel, host, portLabel, port, button);
+    public TextField getPort() {
+        return port;
+    }
 
-        root.getChildren().addAll(vBox);
-        return root;
+    public Button getConnectButton() {
+        return connectButton;
     }
 }

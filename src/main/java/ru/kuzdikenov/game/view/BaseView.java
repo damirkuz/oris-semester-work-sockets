@@ -1,24 +1,12 @@
 package ru.kuzdikenov.game.view;
 
 import javafx.scene.Parent;
+import ru.kuzdikenov.game.ApplicationContext;
 import ru.kuzdikenov.game.GameApplication;
 import ru.kuzdikenov.game.model.Game;
 
-public abstract class BaseView {
-
-    private static GameApplication gameApplication;
+public abstract class BaseView extends ApplicationContext {
     private Parent root;
-
-    public GameApplication getGameApplication() {
-        if (gameApplication == null) {
-            throw new IllegalStateException("GameApplication has not been initialized");
-        }
-        return gameApplication;
-    }
-
-    public static void setGameApplication(GameApplication app) {
-        gameApplication = app;
-    }
 
     public Parent getView() {
         if (root == null) {

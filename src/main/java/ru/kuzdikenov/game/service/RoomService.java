@@ -1,11 +1,12 @@
 package ru.kuzdikenov.game.service;
 
-import ru.kuzdikenov.game.model.Game;
 import ru.kuzdikenov.game.model.Room;
 import ru.kuzdikenov.game.model.User;
 import ru.kuzdikenov.game.util.RandomGenerator;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RoomService {
@@ -37,4 +38,7 @@ public class RoomService {
         return waitingRooms.get(roomCode);
     }
 
+    public List<Room> getWaitingRoomList() {
+        return new ArrayList<>(waitingRooms.values());
+    }
 }
