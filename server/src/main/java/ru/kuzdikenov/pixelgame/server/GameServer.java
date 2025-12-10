@@ -1,0 +1,86 @@
+package ru.kuzdikenov.pixelgame.server;
+
+import ru.kuzdikenov.pixelgame.server.handler.ServerHandler;
+import ru.kuzdikenov.pixelgame.server.service.RoomService;
+import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class GameServer {
+
+    private final static int SERVER_PORT = 5555;
+
+    private final List<Client> clients;
+    private final ServerHandler serverHandler;
+
+    public GameServer(List<Client> clients, ServerHandler serverHandler) {
+        this.clients = clients;
+        this.serverHandler = serverHandler;
+    }
+
+
+    public static void main(String[] args) {
+
+        RoomService roomService = new RoomService(new RandomGenerator(new Random()));
+
+        GameServer gameServer = new GameServer(new CopyOnWriteArrayList<>(),
+                new ServerHandler(roomService));
+        gameServer.start();
+    }
+
+    public void start() {
+
+        try {
+            ServerSocket serverSocket = new ServerSocket(SERVER_PORT);
+            while (true) {
+                Socket socket = serverSocket.accept();
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+
+                Client client = new Client(in, out, this);
+                clients.add(client);
+                new Thread(client).start();
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static class Client implements Runnable {
+        private BufferedReader in;
+        private PrintWriter out;
+        private GameServer server;
+
+
+        public Client(BufferedReader in, PrintWriter out, GameServer server) {
+            this.in = in;
+            this.out = out;
+            this.server = server;
+        }
+
+        @Override
+        public void run() {
+            while (true) {
+                try {
+                    String line = in.readLine();
+                    server.serverHandler.handle(this, line);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+
+        public PrintWriter getOut() {
+            return out;
+        }
+    }
+}
