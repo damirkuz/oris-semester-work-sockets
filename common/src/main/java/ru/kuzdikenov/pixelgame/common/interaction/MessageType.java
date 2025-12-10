@@ -1,6 +1,7 @@
 package ru.kuzdikenov.pixelgame.common.interaction;
 
 public enum MessageType {
+    REGISTER("REGISTER"),
     CREATE_ROOM("CREATE_ROOM"),
     JOIN_ROOM("JOIN_ROOM"),
     START_GAME("START_GAME"),

@@ -1,6 +1,6 @@
 package ru.kuzdikenov.pixelgame.client.controller;
 
-import ru.kuzdikenov.pixelgame.client.client.ClientService;
+import ru.kuzdikenov.pixelgame.client.interactserver.ClientService;
 import ru.kuzdikenov.pixelgame.client.view.MenuView;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 

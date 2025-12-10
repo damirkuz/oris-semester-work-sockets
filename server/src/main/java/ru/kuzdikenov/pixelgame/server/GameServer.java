@@ -1,6 +1,7 @@
 package ru.kuzdikenov.pixelgame.server;
 
-import ru.kuzdikenov.pixelgame.server.handler.ServerHandler;
+import ru.kuzdikenov.pixelgame.common.model.User;
+import ru.kuzdikenov.pixelgame.server.interactclient.ServerHandler;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
 import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
 
@@ -59,6 +60,7 @@ public class GameServer {
         private BufferedReader in;
         private PrintWriter out;
         private GameServer server;
+        private User user;
 
 
         public Client(BufferedReader in, PrintWriter out, GameServer server) {
@@ -77,6 +79,14 @@ public class GameServer {
                     throw new RuntimeException(e);
                 }
             }
+        }
+
+        public User getUser() {
+            return user;
+        }
+
+        public void setUser(User user) {
+            this.user = user;
         }
 
         public PrintWriter getOut() {

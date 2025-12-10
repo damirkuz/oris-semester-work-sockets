@@ -1,6 +1,8 @@
-package ru.kuzdikenov.pixelgame.server.handler;
+package ru.kuzdikenov.pixelgame.server.interactclient;
 
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
+import ru.kuzdikenov.pixelgame.common.model.User;
+import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
 import ru.kuzdikenov.pixelgame.server.GameServer;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.model.Room;
@@ -26,12 +28,19 @@ public class ServerHandler {
         MessageType messageType = messageUtil.getMessageType(line);
 
         switch (messageType) {
+            case REGISTER -> handleRegister(client, line);
             case CREATE_ROOM -> handleCreateRoom(client, line);
             case GET_ACTUAL_ROOMS -> handleGetRooms(client, line);
             case JOIN_ROOM -> handleJoinRoom(client, line);
             case SEND_PIXEL -> handleSendPixel(client, line);
             case START_GAME -> handleStartGame(client, line);
         }
+    }
+
+    private void handleRegister(GameServer.Client client, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        User user = new User(delimitedParser.getPart(1));
+        client.setUser(user);
     }
 
     private void handleCreateRoom(GameServer.Client client, String line) {

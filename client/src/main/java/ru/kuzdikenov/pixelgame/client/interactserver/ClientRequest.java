@@ -1,7 +1,8 @@
-package ru.kuzdikenov.pixelgame.client.client;
+package ru.kuzdikenov.pixelgame.client.interactserver;
 
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
+import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 
 public class ClientRequest {
@@ -29,4 +30,7 @@ public class ClientRequest {
         gameClient.send(messageUtil.composeMessage(MessageType.JOIN_ROOM, roomCode));
     }
 
+    public void register(User user) {
+        gameClient.send(messageUtil.composeMessage(MessageType.REGISTER, user.name()));
+    }
 }

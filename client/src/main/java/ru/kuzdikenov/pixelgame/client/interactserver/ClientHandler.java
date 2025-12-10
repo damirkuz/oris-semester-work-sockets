@@ -1,4 +1,4 @@
-package ru.kuzdikenov.pixelgame.client.client;
+package ru.kuzdikenov.pixelgame.client.interactserver;
 
 
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;

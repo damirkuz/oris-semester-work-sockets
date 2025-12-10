@@ -15,13 +15,14 @@ public class ServerConnectView extends BaseView {
     private final TextField name = new TextField();
     private final TextField host = new TextField();
     private final TextField port = new TextField();
+    private final Label errorLabel = new Label("Ошибка подключения :(");
 
     private final Button connectButton = new Button("Подключиться");
 
     @Override
     public Parent createView() {
         VBox vBox = new VBox(5);
-        vBox.getChildren().addAll(nameLabel, name, hostLabel, host, portLabel, port, connectButton);
+        vBox.getChildren().addAll(nameLabel, name, hostLabel, host, portLabel, port, connectButton, errorLabel);
         return new AnchorPane(vBox);
     }
 
@@ -51,5 +52,9 @@ public class ServerConnectView extends BaseView {
 
     public Button getConnectButton() {
         return connectButton;
+    }
+
+    public Label getErrorLabel() {
+        return errorLabel;
     }
 }

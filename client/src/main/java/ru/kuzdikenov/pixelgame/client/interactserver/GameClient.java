@@ -1,7 +1,6 @@
-package ru.kuzdikenov.pixelgame.client.client;
+package ru.kuzdikenov.pixelgame.client.interactserver;
 
 import ru.kuzdikenov.pixelgame.client.GameApplication;
-import ru.kuzdikenov.pixelgame.common.model.User;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -13,7 +12,6 @@ public class GameClient {
 
     private final GameApplication gameApplication;
     private Socket socket;
-    private User user;
     private ClientHandler clientHandler;
     private ClientThread clientThread;
 
@@ -22,9 +20,6 @@ public class GameClient {
         this.clientHandler = new ClientHandler();
     }
 
-    public void setUser(User user) {
-        this.user = user;
-    }
 
     public ClientHandler getClientHandler() {
         return clientHandler;
@@ -34,10 +29,7 @@ public class GameClient {
         clientThread.out.println(message);
     }
 
-    public void start() {
-        String host = user.host();
-        int port = user.port();
-
+    public boolean connect(String host, int port) {
         try {
             socket = new Socket(host, port);
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -45,11 +37,10 @@ public class GameClient {
 
             clientThread = new ClientThread(in, out, this);
             new Thread(clientThread).start();
-
+            return true;
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            return false;
         }
-
     }
 
     public static class ClientThread implements Runnable {
@@ -75,9 +66,5 @@ public class GameClient {
                 }
             }
         }
-    }
-
-    public User getUser() {
-        return user;
     }
 }
