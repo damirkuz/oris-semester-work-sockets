@@ -4,6 +4,8 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import ru.kuzdikenov.game.client.ClientRequest;
+import ru.kuzdikenov.game.client.ClientService;
 import ru.kuzdikenov.game.client.GameClient;
 import ru.kuzdikenov.game.controller.MenuController;
 import ru.kuzdikenov.game.controller.ServerConnectController;
@@ -25,9 +27,11 @@ public class GameApplication extends Application {
     private GameView gameView;
 
     private GameClient gameClient;
+    private ClientService clientService;
 
     private RoomService roomService;
 
+    private ServerConnectController connectController;
     private MenuController menuController;
 
 
@@ -48,10 +52,16 @@ public class GameApplication extends Application {
         gameView = new GameView();
 
         gameClient = new GameClient(this);
+        ClientRequest clientRequest = new ClientRequest(gameClient);
+        clientService = new ClientService(clientRequest);
+
+        connectController = new ServerConnectController(serverConnectView, clientService);
+        menuController = new MenuController(menuView, clientService);
+
+        clientService.setMenuController(menuController);
+        gameClient.getClientHandler().setClientService(clientService);
 
         roomService = new RoomService(new RandomGenerator(new Random()));
-
-        menuController = new MenuController(menuView, roomService);
 
         root = new BorderPane();
         scene = new Scene(root, 1000, 1000);
@@ -60,7 +70,7 @@ public class GameApplication extends Application {
         stage.setScene(scene);
         stage.show();
 
-        setView(menuView);
+        setView(serverConnectView);
     }
 
     public void setView(BaseView view) {

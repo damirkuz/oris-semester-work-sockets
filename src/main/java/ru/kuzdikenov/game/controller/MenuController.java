@@ -1,35 +1,36 @@
 package ru.kuzdikenov.game.controller;
 
-import javafx.scene.control.Button;
-import ru.kuzdikenov.game.service.RoomService;
+import ru.kuzdikenov.game.client.ClientService;
+import ru.kuzdikenov.game.dto.RoomDto;
 import ru.kuzdikenov.game.view.MenuView;
+
+import java.util.List;
 
 public class MenuController extends BaseController {
 
     private final MenuView view;
-    // TODO: надо roomService тут поменять на обращение к серверу
-    private final RoomService roomService;
+    private final ClientService clientService;
 
-    public MenuController(MenuView view, RoomService roomService) {
+    public MenuController(MenuView view, ClientService clientService) {
         this.view = view;
-        this.roomService = roomService;
+        this.clientService = clientService;
         init();
     }
 
     @Override
     public void init() {
-        refreshRooms();
 
         view.getCreateRoomButton().setOnAction(e -> {
-            roomService.createRoom();
-            refreshRooms();
+            clientService.requestCreateRoom();
         });
-        view.getRefreshRoomsButton().setOnAction(event -> {
-            refreshRooms();
-        });
+        view.setEnterRoomHandler(roomDto -> onEnterRoomClicked(roomDto));
     }
 
-    private void refreshRooms() {
-        view.getRooms().setAll(roomService.getWaitingRoomList());
+    public void refreshRooms(List<RoomDto> roomDtos) {
+        view.getRooms().setAll(roomDtos);
+    }
+
+    private void onEnterRoomClicked(RoomDto roomDto) {
+        clientService.joinRoom(roomDto);
     }
 }

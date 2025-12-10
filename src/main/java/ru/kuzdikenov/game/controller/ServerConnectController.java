@@ -1,5 +1,6 @@
 package ru.kuzdikenov.game.controller;
 
+import ru.kuzdikenov.game.client.ClientService;
 import ru.kuzdikenov.game.client.GameClient;
 import ru.kuzdikenov.game.model.User;
 import ru.kuzdikenov.game.view.ServerConnectView;
@@ -7,9 +8,11 @@ import ru.kuzdikenov.game.view.ServerConnectView;
 public class ServerConnectController extends BaseController {
 
     private ServerConnectView view;
+    private final ClientService clientService;
 
-    public ServerConnectController(ServerConnectView serverConnectView) {
+    public ServerConnectController(ServerConnectView serverConnectView, ClientService clientService) {
         this.view = serverConnectView;
+        this.clientService = clientService;
         init();
     }
 
@@ -24,6 +27,7 @@ public class ServerConnectController extends BaseController {
         gameClient.setUser(user);
         gameClient.start();
 
+        clientService.requestRooms();
         gameApplication.setView(gameApplication.getMenuView());
     }
 }

@@ -1,6 +1,8 @@
 package ru.kuzdikenov.game.server;
 
 import ru.kuzdikenov.game.model.Game;
+import ru.kuzdikenov.game.service.RoomService;
+import ru.kuzdikenov.game.util.RandomGenerator;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -10,6 +12,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class GameServer {
@@ -26,8 +29,11 @@ public class GameServer {
 
 
     public static void main(String[] args) {
+
+        RoomService roomService = new RoomService(new RandomGenerator(new Random()));
+
         GameServer gameServer = new GameServer(new CopyOnWriteArrayList<>(),
-                new ServerHandler());
+                new ServerHandler(roomService));
         gameServer.start();
     }
 

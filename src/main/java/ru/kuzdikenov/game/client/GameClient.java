@@ -27,6 +27,10 @@ public class GameClient {
         this.user = user;
     }
 
+    public ClientHandler getClientHandler() {
+        return clientHandler;
+    }
+
     public void send(String message) {
         clientThread.out.println(message);
     }
@@ -72,5 +76,9 @@ public class GameClient {
                 }
             }
         }
+    }
+
+    public User getUser() {
+        return user;
     }
 }

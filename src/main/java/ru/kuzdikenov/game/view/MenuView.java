@@ -8,21 +8,26 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.*;
-import ru.kuzdikenov.game.model.Room;
+import ru.kuzdikenov.game.dto.RoomDto;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 
 public class MenuView extends BaseView {
 
-    private final ObservableList<Room> rooms = FXCollections.observableArrayList();
+    private final ObservableList<RoomDto> rooms = FXCollections.observableArrayList();
 
-    private final ListView<Room> listView = new ListView<>(rooms);
+    private final ListView<RoomDto> listView = new ListView<>(rooms);
     private final Button createRoomButton = new Button("Создать комнату");
-    private final Button refreshRoomsButton = new Button("Обновить комнаты");
+
+    private Consumer<RoomDto> enterRoomHandler;
 
     public Parent createView() {
-        listView.setCellFactory(lv -> new ListCell<Room>() {
+        listView.setCellFactory(lv -> new ListCell<RoomDto>() {
             @Override
-            protected void updateItem(Room room, boolean empty) {
+            protected void updateItem(RoomDto room, boolean empty) {
                 super.updateItem(room, empty);
                 if (empty || room == null) {
                     setGraphic(null);
@@ -33,21 +38,22 @@ public class MenuView extends BaseView {
         });
 
 
-        VBox vBox = new VBox(5, listView, refreshRoomsButton, createRoomButton);
+        VBox vBox = new VBox(5, listView, createRoomButton);
         return new AnchorPane(vBox);
     }
 
-    private HBox processRoom(Room room) {
-        Label roomCode = new Label(room.getRoomCode());
+    private HBox processRoom(RoomDto room) {
+        Label roomCode = new Label(room.roomCode());
         Button enter = new Button("Войти");
+        enter.setOnAction(event -> enterRoomHandler.accept(room));
         return new HBox(5, roomCode, enter);
     }
 
-    public ObservableList<Room> getRooms() {
+    public ObservableList<RoomDto> getRooms() {
         return rooms;
     }
 
-    public ListView<Room> getListView() {
+    public ListView<RoomDto> getListView() {
         return listView;
     }
 
@@ -55,8 +61,10 @@ public class MenuView extends BaseView {
         return createRoomButton;
     }
 
-    public Button getRefreshRoomsButton() {
-        return refreshRoomsButton;
+    public void setEnterRoomHandler(Consumer<RoomDto> enterRoomHandler) {
+        this.enterRoomHandler = enterRoomHandler;
     }
+
+
 }
 
