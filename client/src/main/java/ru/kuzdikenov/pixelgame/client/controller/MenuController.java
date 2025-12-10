@@ -6,13 +6,12 @@ import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 
 import java.util.List;
 
-public class MenuController extends BaseController {
+public class MenuController extends BaseController<MenuView> {
 
-    private final MenuView view;
     private final ClientService clientService;
 
     public MenuController(MenuView view, ClientService clientService) {
-        this.view = view;
+        super(view);
         this.clientService = clientService;
         init();
     }
@@ -21,7 +20,7 @@ public class MenuController extends BaseController {
     public void init() {
 
         view.getCreateRoomButton().setOnAction(e -> {
-            clientService.requestCreateRoom();
+            clientService.createRoom();
         });
         view.setEnterRoomHandler(roomDto -> onEnterRoomClicked(roomDto));
     }

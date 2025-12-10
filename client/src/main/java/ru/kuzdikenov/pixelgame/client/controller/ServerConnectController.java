@@ -6,14 +6,13 @@ import ru.kuzdikenov.pixelgame.client.interactserver.ClientService;
 import ru.kuzdikenov.pixelgame.client.view.ServerConnectView;
 import ru.kuzdikenov.pixelgame.common.model.User;
 
-public class ServerConnectController extends BaseController {
+public class ServerConnectController extends BaseController<ServerConnectView> {
 
-    private ServerConnectView view;
     private final ClientService clientService;
     BooleanProperty hasConnectionError;
 
     public ServerConnectController(ServerConnectView serverConnectView, ClientService clientService) {
-        this.view = serverConnectView;
+        super(serverConnectView);
         this.clientService = clientService;
         this.hasConnectionError = new SimpleBooleanProperty(false);
         init();
@@ -41,7 +40,7 @@ public class ServerConnectController extends BaseController {
         }
 
         clientService.register(new User(view.getName().getText()));
-        clientService.requestRooms();
+        clientService.getRooms();
         gameApplication.setView(gameApplication.getMenuView());
     }
 }

@@ -1,5 +1,6 @@
 package ru.kuzdikenov.pixelgame.server.service;
 
+import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.model.Room;
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
@@ -25,16 +26,25 @@ public class RoomService {
         return room;
     }
 
-    public void enterTheRoom(User user, String roomCode) {
+    public boolean enterTheRoom(User user, String roomCode) {
         Room room = getRoomFromWaiting(roomCode);
-        room.addUser(user);
+        if (room == null) {
+            return false;
+        }
+        synchronized (room) {
+            if (room.getCountUsers() < DefaultSettings.MAX_USERS_IN_ROOM) {
+                room.addUser(user);
+                return true;
+            }
+            return false;
+        }
     }
 
     public void removeRoom(String roomCode) {
         waitingRooms.remove(roomCode);
     }
 
-    private Room getRoomFromWaiting(String roomCode) {
+    public Room getRoomFromWaiting(String roomCode) {
         return waitingRooms.get(roomCode);
     }
 

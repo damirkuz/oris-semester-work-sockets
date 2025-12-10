@@ -1,5 +1,7 @@
 package ru.kuzdikenov.pixelgame.common.util;
 
+import java.util.regex.Pattern;
+
 public final class DelimitedParser {
 
     private final String source;
@@ -7,7 +9,7 @@ public final class DelimitedParser {
 
     public DelimitedParser(String source, String delimiter) {
         this.source = source != null ? source : "";
-        this.delimiterRegex = java.util.regex.Pattern.quote(delimiter);
+        this.delimiterRegex = Pattern.quote(delimiter);
     }
 
     public String getPart(int index) {

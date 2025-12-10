@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import ru.kuzdikenov.pixelgame.client.controller.RoomController;
 import ru.kuzdikenov.pixelgame.client.interactserver.ClientRequest;
 import ru.kuzdikenov.pixelgame.client.interactserver.ClientService;
 import ru.kuzdikenov.pixelgame.client.interactserver.GameClient;
@@ -25,6 +26,7 @@ public class GameApplication extends Application {
 
     private ServerConnectController connectController;
     private MenuController menuController;
+    private RoomController roomController;
 
 
     private Scene scene;
@@ -49,8 +51,11 @@ public class GameApplication extends Application {
 
         connectController = new ServerConnectController(serverConnectView, clientService);
         menuController = new MenuController(menuView, clientService);
+        roomController = new RoomController(roomView, clientService);
 
         clientService.setMenuController(menuController);
+        clientService.setRoomController(roomController);
+
         gameClient.getClientHandler().setClientService(clientService);
 
         root = new BorderPane();

@@ -1,4 +1,11 @@
 package ru.kuzdikenov.pixelgame.client.view;
 
-public class RoomView {
+import javafx.scene.Parent;
+
+public class RoomView extends BaseView {
+
+    @Override
+    public Parent createView() {
+        return null;
+    }
 }

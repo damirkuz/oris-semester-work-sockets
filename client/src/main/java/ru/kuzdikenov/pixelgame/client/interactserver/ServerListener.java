@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface ServerListener {
     void onRoomsUpdated(List<RoomDto> roomsDto);
+    void userJoinedRoom(String roomCode);
+    void roomInfoReceived(RoomDto roomDto);
 }

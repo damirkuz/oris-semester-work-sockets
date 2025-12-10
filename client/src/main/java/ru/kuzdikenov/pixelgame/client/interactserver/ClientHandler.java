@@ -6,6 +6,7 @@ import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
+import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 
 import java.util.Arrays;
 import java.util.List;
@@ -13,15 +14,16 @@ import java.util.List;
 public class ClientHandler {
 
     private static final String DELIMITER = DefaultSettings.DELIMITER;
-    private static final String DELIMITER_ROOMS = DefaultSettings.DELIMITER_ROOMS;
 
     private MessageUtil messageUtil;
+    private SerializeUtil serializeUtil;
 
     private ClientService clientService;
 
     public void setClientService(ClientService clientService) {
         this.clientService = clientService;
         this.messageUtil = new MessageUtil();
+        this.serializeUtil = new SerializeUtil();
     }
 
     public void handle(GameClient.ClientThread clientThread, String line) {
@@ -29,20 +31,32 @@ public class ClientHandler {
 
         switch (messageType) {
             case SEND_ACTUAL_ROOMS -> handleSendRooms(clientThread, line);
-
+            case SEND_JOINED_ROOM -> handleJoinedRoom(clientThread, line);
+            case SEND_ROOM_INFO -> handleSendRoomInfo(clientThread, line);
         }
     }
 
-    public void handleSendRooms(GameClient.ClientThread clientThread, String line) {
+    private void handleSendRooms(GameClient.ClientThread clientThread, String line) {
 
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String rooms = delimitedParser.getPart(1);
         if (!rooms.isEmpty()) {
-            List<RoomDto> roomDtos = Arrays.stream(rooms.split(DELIMITER_ROOMS))
-                    .map(RoomDto::new)
-                    .toList();
+            List<RoomDto> roomDtos = serializeUtil.unpackRooms(rooms);
             clientService.onRoomsUpdated(roomDtos);
         }
+    }
+
+    private void handleJoinedRoom(GameClient.ClientThread clientThread, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        String roomCode = delimitedParser.getPart(1);
+        clientService.userJoinedRoom(roomCode);
+    }
+
+    private void handleSendRoomInfo(GameClient.ClientThread clientThread, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        RoomDto roomDto = serializeUtil.unpackRoom(delimitedParser.getPart(1));
+
+        clientService.roomInfoReceived(roomDto);
     }
 
 
