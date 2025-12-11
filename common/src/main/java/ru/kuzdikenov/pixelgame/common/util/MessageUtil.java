@@ -13,6 +13,7 @@ public class MessageUtil {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String type = delimitedParser.getPart(0);
         if (type.isEmpty()) {
+            System.out.println(line);
             throw new IllegalArgumentException("Пустой messageType");
         }
         return MessageType.valueOf(type);

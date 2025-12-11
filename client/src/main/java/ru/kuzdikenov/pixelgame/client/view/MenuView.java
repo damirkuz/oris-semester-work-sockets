@@ -19,6 +19,7 @@ public class MenuView extends BaseView {
 
     private final ListView<RoomDto> listView = new ListView<>(rooms);
     private final Button createRoomButton = new Button("Создать комнату");
+    private final Button refreshRoomsButton = new Button("Обновить");
 
     private Consumer<RoomDto> enterRoomHandler;
 
@@ -36,15 +37,16 @@ public class MenuView extends BaseView {
         });
 
 
-        VBox vBox = new VBox(5, listView, createRoomButton);
+        VBox vBox = new VBox(5, listView, refreshRoomsButton, createRoomButton);
         return new AnchorPane(vBox);
     }
 
     private HBox processRoom(RoomDto room) {
         Label roomCode = new Label(room.roomCode());
+        Label online = new Label("Онлайн: " + room.users().size());
         Button enter = new Button("Войти");
         enter.setOnAction(event -> enterRoomHandler.accept(room));
-        return new HBox(5, roomCode, enter);
+        return new HBox(5, roomCode, online, enter);
     }
 
     public ObservableList<RoomDto> getRooms() {
@@ -63,6 +65,8 @@ public class MenuView extends BaseView {
         this.enterRoomHandler = enterRoomHandler;
     }
 
-
+    public Button getRefreshRoomsButton() {
+        return refreshRoomsButton;
+    }
 }
 

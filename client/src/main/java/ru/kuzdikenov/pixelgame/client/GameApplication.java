@@ -68,6 +68,10 @@ public class GameApplication extends Application {
         setView(serverConnectView);
     }
 
+    public void showMenu() {
+        setView(menuView);
+    }
+
     public void setView(BaseView view) {
         root.setCenter(view.getView());
     }

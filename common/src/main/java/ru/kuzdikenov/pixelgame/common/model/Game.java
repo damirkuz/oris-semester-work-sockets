@@ -3,11 +3,13 @@ package ru.kuzdikenov.pixelgame.common.model;
 import java.util.List;
 
 public class Game {
+    private final String gameCode;
     private List<User> users;
     private final Canvas canvas;
     private int duration;
 
-    public Game(Canvas canvas, List<User> users, int duration) {
+    public Game(String gameCode, Canvas canvas, List<User> users, int duration) {
+        this.gameCode = gameCode;
         this.canvas = canvas;
         this.users = users;
         this.duration = duration;

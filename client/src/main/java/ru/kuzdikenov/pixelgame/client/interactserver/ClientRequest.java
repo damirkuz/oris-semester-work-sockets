@@ -37,4 +37,12 @@ public class ClientRequest {
     public void getRoomInfo(String roomCode) {
         gameClient.send(messageUtil.composeMessage(MessageType.GET_ROOM_INFO, roomCode));
     }
+
+    public void leftRoom(String roomCode) {
+        gameClient.send(messageUtil.composeMessage(MessageType.LEFT_ROOM, roomCode));
+    }
+
+    public void startGame(String roomCode) {
+        gameClient.send(messageUtil.composeMessage(MessageType.START_GAME, roomCode));
+    }
 }

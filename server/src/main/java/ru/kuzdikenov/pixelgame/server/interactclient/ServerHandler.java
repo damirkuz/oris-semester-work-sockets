@@ -2,12 +2,14 @@ package ru.kuzdikenov.pixelgame.server.interactclient;
 
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
+import ru.kuzdikenov.pixelgame.common.model.Game;
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 import ru.kuzdikenov.pixelgame.server.GameServer;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.model.Room;
+import ru.kuzdikenov.pixelgame.server.service.GameService;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 
@@ -19,12 +21,14 @@ public class ServerHandler {
     private static final String DELIMITER = DefaultSettings.DELIMITER;
     private static final String DELIMITER_ROOMS = DefaultSettings.DELIMITER_LEVEL_1;
 
-    private RoomService roomService;
+    private final RoomService roomService;
+    private final GameService gameService;
     private MessageUtil messageUtil;
     private SerializeUtil serializeUtil;
 
-    public ServerHandler(RoomService roomService) {
+    public ServerHandler(RoomService roomService, GameService gameService) {
         this.roomService = roomService;
+        this.gameService = gameService;
         this.messageUtil = new MessageUtil();
         this.serializeUtil = new SerializeUtil();
     }
@@ -37,10 +41,18 @@ public class ServerHandler {
             case CREATE_ROOM -> handleCreateRoom(client, line);
             case GET_ACTUAL_ROOMS -> handleGetRooms(client, line);
             case JOIN_ROOM -> handleJoinRoom(client, line);
+            case LEFT_ROOM -> handleLeftRoom(client, line);
             case GET_ROOM_INFO -> handleGetRoomInfo(client, line);
             case SEND_PIXEL -> handleSendPixel(client, line);
             case START_GAME -> handleStartGame(client, line);
         }
+    }
+
+    private void handleLeftRoom(GameServer.Client client, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        String roomCode = delimitedParser.getPart(1);
+
+        roomService.removeUserFromRoom(roomCode, client.getUser());
     }
 
     private void handleGetRoomInfo(GameServer.Client client, String line) {
@@ -95,6 +107,17 @@ public class ServerHandler {
     }
 
     private void handleStartGame(GameServer.Client client, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        String roomCode = delimitedParser.getPart(1);
+
+        Room room = roomService.getRoomFromWaiting(roomCode);
+        Game game = gameService.startGame(room);
+        if (game != null) {
+
+        }
+    }
+
+    private void sendGameInfo(GameServer.Client client, Game game) {
 
     }
 }

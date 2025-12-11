@@ -19,11 +19,10 @@ public class RoomService {
         this.waitingRooms = new HashMap<>();
     }
 
-    public Room createRoom() {
+    public void createRoom() {
         String roomCode = randomGenerator.generateRoomCode();
         Room room = new Room(roomCode);
         waitingRooms.put(roomCode, room);
-        return room;
     }
 
     public boolean enterTheRoom(User user, String roomCode) {
@@ -38,6 +37,11 @@ public class RoomService {
             }
             return false;
         }
+    }
+
+    public void removeUserFromRoom(String roomCode, User user) {
+        Room room = getRoomFromWaiting(roomCode);
+        room.removeUser(user);
     }
 
     public void removeRoom(String roomCode) {

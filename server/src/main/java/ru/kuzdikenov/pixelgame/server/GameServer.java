@@ -2,6 +2,7 @@ package ru.kuzdikenov.pixelgame.server;
 
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.server.interactclient.ServerHandler;
+import ru.kuzdikenov.pixelgame.server.service.GameService;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
 import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
 
@@ -31,9 +32,10 @@ public class GameServer {
     public static void main(String[] args) {
 
         RoomService roomService = new RoomService(new RandomGenerator(new Random()));
+        GameService gameService = new GameService();
 
         GameServer gameServer = new GameServer(new CopyOnWriteArrayList<>(),
-                new ServerHandler(roomService));
+                new ServerHandler(roomService, gameService));
         gameServer.start();
     }
 

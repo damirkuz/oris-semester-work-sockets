@@ -38,8 +38,16 @@ public class ClientService implements ServerListener {
         clientRequest.joinRoom(roomDto.roomCode());
     }
 
+    public void leftRoom(String roomCode) {
+        clientRequest.leftRoom(roomCode);
+    }
+
     public void register(User user) {
         clientRequest.register(user);
+    }
+
+    public void startGame(String roomCode) {
+        clientRequest.startGame(roomCode);
     }
 
     public void getRoomInfo(String roomCode) {
