@@ -19,7 +19,7 @@ public class RoomController extends BaseController<RoomView> {
 
     @Override
     public void init() {
-        view.getBackToMenuButton().setOnAction(e -> leftRoom(roomCode));
+        view.getBackToMenuButton().setOnAction(e -> leftRoom());
         view.getStartGameButton().setOnAction(e -> clientService.startGame(roomCode));
     }
 
@@ -34,7 +34,7 @@ public class RoomController extends BaseController<RoomView> {
         view.getUsers().setAll(roomDto.users().stream().map(User::name).toList());
     }
 
-    private void leftRoom(String roomCode) {
+    private void leftRoom() {
         clientService.leftRoom(roomCode);
         gameApplication.showMenu();
     }

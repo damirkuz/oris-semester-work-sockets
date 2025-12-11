@@ -1,19 +1,22 @@
 package ru.kuzdikenov.pixelgame.common.model;
 
 public enum ColorExample {
-    RED (new Color(255, 0, 0)),
-    GREEN (new Color(0, 255, 0)),
-    BLUE (new Color(0, 0, 255)),
-    WHITE (new Color(255, 255, 255)),
-    BLACK (new Color(0, 0, 0));
+    RED (new MyColor(255, 0, 0)),
+    GREEN(new MyColor(0, 128, 0)),
+    LIME (new MyColor(0, 255, 0)),
+    BLUE (new MyColor(0, 0, 255)),
+    AQUA(new MyColor(0, 255, 255)),
+    YELLOW(new MyColor(255, 255, 0)),
+    WHITE (new MyColor(255, 255, 255)),
+    BLACK (new MyColor(0, 0, 0));
 
-    private Color color;
+    private MyColor color;
 
-    ColorExample(Color color) {
+    ColorExample(MyColor color) {
         this.color = color;
     }
 
-    public Color getColor() {
+    public MyColor getColor() {
         return color;
     }
 }

@@ -1,14 +1,13 @@
 package ru.kuzdikenov.pixelgame.server.service;
 
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
-import ru.kuzdikenov.pixelgame.common.model.Canvas;
+import ru.kuzdikenov.pixelgame.common.model.PixelCanvas;
 import ru.kuzdikenov.pixelgame.common.model.Game;
 import ru.kuzdikenov.pixelgame.common.model.Room;
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.server.interactclient.UserSessionManager;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -23,11 +22,11 @@ public class GameService {
     }
 
     public Game startGame(Room room) {
-        Canvas canvas = new Canvas(DefaultSettings.CANVAS_WIDTH, DefaultSettings.CANVAS_HEIGHT);
+        PixelCanvas pixelCanvas = new PixelCanvas(DefaultSettings.CANVAS_WIDTH, DefaultSettings.CANVAS_HEIGHT);
         String gameCode = room.getRoomCode();
 
         Game game = new Game(gameCode,
-                canvas,
+                pixelCanvas,
                 new ArrayList<>(room.getUsers()),
                 DefaultSettings.GAME_DURATION);
 

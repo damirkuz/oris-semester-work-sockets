@@ -39,7 +39,13 @@ public class ServerHandler {
     }
 
     public void handle(PixelBattleServer.Client client, String line) {
-        MessageType messageType = messageUtil.getMessageType(line);
+        MessageType messageType;
+        try {
+            messageType = messageUtil.getMessageType(line);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+
 
         switch (messageType) {
             case REGISTER -> handleRegister(client, line);
@@ -50,7 +56,14 @@ public class ServerHandler {
             case GET_ROOM_INFO -> handleGetRoomInfo(client, line);
             case SET_PIXEL -> handleSendPixel(client, line);
             case START_GAME -> handleStartGame(client, line);
+            case LEFT_GAME -> handleLeftGame(client, line);
         }
+    }
+
+    private void handleLeftGame(PixelBattleServer.Client client, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        String gameCode = delimitedParser.getPart(1);
+        gameService.userLeftGame(gameCode, client.getUser());
     }
 
     private void handleLeftRoom(PixelBattleServer.Client client, String line) {

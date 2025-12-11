@@ -45,6 +45,10 @@ public class ClientRequest {
         gameClient.send(messageUtil.composeMessage(MessageType.LEFT_ROOM, roomCode));
     }
 
+    public void leftGame(String gameCode) {
+        gameClient.send(messageUtil.composeMessage(MessageType.LEFT_GAME, gameCode));
+    }
+
     public void startGame(String roomCode) {
         gameClient.send(messageUtil.composeMessage(MessageType.START_GAME, roomCode));
     }

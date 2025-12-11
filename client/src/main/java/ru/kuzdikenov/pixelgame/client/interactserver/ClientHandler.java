@@ -9,6 +9,7 @@ import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -49,10 +50,11 @@ public class ClientHandler {
 
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String rooms = delimitedParser.getPart(1);
+        List<RoomDto> roomDtos = new ArrayList<>();
         if (!rooms.isEmpty()) {
-            List<RoomDto> roomDtos = serializeUtil.unpackRooms(rooms);
-            clientService.onRoomsUpdated(roomDtos);
+            roomDtos = serializeUtil.unpackRooms(rooms);
         }
+        clientService.onRoomsUpdated(roomDtos);
     }
 
     private void handleJoinedRoom(GameClient.ClientThread clientThread, String line) {

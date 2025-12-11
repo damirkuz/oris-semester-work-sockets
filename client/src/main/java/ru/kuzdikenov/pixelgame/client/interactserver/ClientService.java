@@ -49,6 +49,10 @@ public class ClientService implements ServerListener {
         clientRequest.leftRoom(roomCode);
     }
 
+    public void leftGame(String gameCode) {
+        clientRequest.leftGame(gameCode);
+    }
+
     public void register(String username) {
         clientRequest.register(username);
     }
