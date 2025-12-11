@@ -12,9 +12,15 @@ public class PixelCanvas {
         fillAllField(ColorExample.WHITE.getColor());
     }
 
-    public void hit(Point point, MyColor color) {
-        int row = point.y();
-        int col = point.x();
+    private PixelCanvas(int width, int height, MyColor[][] field) {
+        this.width = width;
+        this.height = height;
+        this.field = field;
+    }
+
+    public void hit(Pixel pixel, MyColor color) {
+        int row = pixel.y();
+        int col = pixel.x();
 
 
         field[row][col] = color;
@@ -28,26 +34,27 @@ public class PixelCanvas {
         }
     }
 
-    private boolean isValid(int x, int y) {
-        return x >= 0 && x < width && y >= 0 && y < height;
+    private boolean isValid(Pixel pixel) {
+        return pixel.x() >= 0 && pixel.x() < width && pixel.y() >= 0 && pixel.y() < height;
     }
 
-    public synchronized void setPixel(int x, int y, MyColor color) {
-        if (isValid(x, y)) {
-            field[y][x] = color;
+    public synchronized void setPixel(Pixel pixel, MyColor color) {
+        if (isValid(pixel)) {
+            field[pixel.y()][pixel.x()] = color;
         }
     }
 
-    public synchronized MyColor getPixel(int x, int y) {
-        return isValid(x, y) ? field[y][x] : ColorExample.WHITE.getColor();
-    }
+//    public synchronized MyColor getPixel(int x, int y) {
+//        return isValid(x, y) ? field[y][x] : ColorExample.WHITE.getColor();
+//    }
 
-    public synchronized MyColor[][] getSnapshot() {
+
+    public synchronized PixelCanvas getSnapshot() {
         MyColor[][] copy = new MyColor[height][width];
         for (int i = 0; i < height; i++) {
             System.arraycopy(field[i], 0, copy[i], 0, width);
         }
-        return copy;
+        return new PixelCanvas(width, height, copy);
     }
 
     public synchronized MyColor[] getFlattenedPixels() {

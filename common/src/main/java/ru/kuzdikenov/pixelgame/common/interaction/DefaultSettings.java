@@ -15,7 +15,7 @@ public class DefaultSettings {
     public static final int MAX_USERS_IN_ROOM = 1000;
     public static final int CANVAS_WIDTH = 20;
     public static final int CANVAS_HEIGHT = 20;
-    public static final int PIXEL_SIZE = 20;
-    public static final int GAME_DURATION = 600;
+    public static final int PIXEL_SIZE = 25;
+    public static final int GAME_DURATION = 20;
 
 }

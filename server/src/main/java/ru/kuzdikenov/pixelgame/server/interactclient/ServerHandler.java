@@ -1,15 +1,14 @@
 package ru.kuzdikenov.pixelgame.server.interactclient;
 
+import ru.kuzdikenov.pixelgame.common.dto.PaintPixelUpdateDto;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
-import ru.kuzdikenov.pixelgame.common.model.Game;
-import ru.kuzdikenov.pixelgame.common.model.User;
+import ru.kuzdikenov.pixelgame.common.model.*;
 import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
 import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 import ru.kuzdikenov.pixelgame.server.PixelBattleServer;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
-import ru.kuzdikenov.pixelgame.common.model.Room;
 import ru.kuzdikenov.pixelgame.server.model.UserSession;
 import ru.kuzdikenov.pixelgame.server.service.GameService;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
@@ -25,14 +24,16 @@ public class ServerHandler {
     private final RoomService roomService;
     private final GameService gameService;
     private final UserSessionManager userSessionManager;
+    private final ServerRequest serverRequest;
     private final RandomGenerator randomGenerator;
     private MessageUtil messageUtil;
     private SerializeUtil serializeUtil;
 
-    public ServerHandler(RoomService roomService, GameService gameService, UserSessionManager userSessionManager, RandomGenerator randomGenerator) {
+    public ServerHandler(RoomService roomService, GameService gameService, UserSessionManager userSessionManager, ServerRequest serverRequest, RandomGenerator randomGenerator) {
         this.roomService = roomService;
         this.gameService = gameService;
         this.userSessionManager = userSessionManager;
+        this.serverRequest = serverRequest;
         this.randomGenerator = randomGenerator;
         this.messageUtil = new MessageUtil();
         this.serializeUtil = new SerializeUtil();
@@ -54,10 +55,26 @@ public class ServerHandler {
             case JOIN_ROOM -> handleJoinRoom(client, line);
             case LEFT_ROOM -> handleLeftRoom(client, line);
             case GET_ROOM_INFO -> handleGetRoomInfo(client, line);
-            case SET_PIXEL -> handleSendPixel(client, line);
+            case PAINT_PIXEL -> handlePaintPixel(client, line);
             case START_GAME -> handleStartGame(client, line);
             case LEFT_GAME -> handleLeftGame(client, line);
         }
+    }
+
+    private void handlePaintPixel(PixelBattleServer.Client client, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        PaintPixelUpdateDto pixelDto = serializeUtil.unpackPaintedPixel(delimitedParser.getPart(1));
+
+        PixelCanvas canvas = gameService.paintPixel(pixelDto);
+
+        if (canvas != null) {
+            Game game = gameService.getGame(pixelDto.gameCode());
+            for (User user: game.getUsers()) {
+                UserSession userSession = userSessionManager.getSession(user.id());
+                serverRequest.sendCanvasUpdate(userSession.client(), canvas);
+            }
+        }
+
     }
 
     private void handleLeftGame(PixelBattleServer.Client client, String line) {
@@ -121,10 +138,6 @@ public class ServerHandler {
         }
     }
 
-    private void handleSendPixel(PixelBattleServer.Client client, String line) {
-
-    }
-
     private void handleStartGame(PixelBattleServer.Client client, String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
@@ -137,15 +150,8 @@ public class ServerHandler {
         if (game != null) {
             for (User user: game.getUsers()) {
                 UserSession userSession = userSessionManager.getSession(user.id());
-                sendGameInfo(userSession.client(), game);
+                serverRequest.sendGameInfo(userSession.client(), game);
             }
         }
     }
-
-    private void sendGameInfo(PixelBattleServer.Client client, Game game) {
-        client.getOut().println(messageUtil.composeMessage(
-                MessageType.SEND_GAME_INFO, serializeUtil.packGame(game)
-        ));
-    }
-
 }

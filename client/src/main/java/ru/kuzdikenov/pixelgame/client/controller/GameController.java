@@ -1,43 +1,41 @@
 package ru.kuzdikenov.pixelgame.client.controller;
 
 
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import ru.kuzdikenov.pixelgame.client.interactserver.ClientService;
 import ru.kuzdikenov.pixelgame.client.render.ColorExamplesRenderer;
 import ru.kuzdikenov.pixelgame.client.render.PixelBattleRenderer;
 import ru.kuzdikenov.pixelgame.client.view.GameView;
-import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
-import ru.kuzdikenov.pixelgame.common.model.ColorExample;
-import ru.kuzdikenov.pixelgame.common.model.Game;
-import ru.kuzdikenov.pixelgame.common.model.MyColor;
-
-import java.util.Arrays;
+import ru.kuzdikenov.pixelgame.common.model.*;
 
 public class GameController extends BaseController<GameView> {
 
     private ClientService clientService;
     private String gameCode;
-    private Game game;
     private PixelBattleRenderer rendererField;
     private ColorExamplesRenderer colorExamplesRenderer;
-    private GraphicsContext gcDown = view.getColorExampleCanvas().getGraphicsContext2D();
-    private MyColor nowPaintedColor = ColorExample.BLACK.getColor();
+    private MyColor nowPaintedColor;
+    private BooleanProperty gameFinished;
 
     public GameController(GameView view, ClientService clientService) {
         super(view);
         this.clientService = clientService;
+        this.nowPaintedColor = ColorExample.BLACK.getColor();
+        this.gameFinished = new SimpleBooleanProperty(false);
         init();
     }
 
     @Override
     public void init() {
+        view.getGameFinishedLabel().visibleProperty().bind(gameFinished);
+        view.getGameFinishedLabel().managedProperty().bind(gameFinished);
         view.getExitGameButton().setOnAction(event -> leftGame());
         view.getCanvas().setOnMouseClicked(
-                e -> rendererField.handleMouseClick(e.getX(), e.getY(), nowPaintedColor)
+                e -> paintPixelClicked(e.getX(), e.getY())
         );
         view.getColorExampleCanvas().setOnMouseClicked(
-                e -> changeColor(e.getX())
+                e -> changeColorClicked(e.getX())
         );
         colorExamplesRenderer = new ColorExamplesRenderer(view.getColorExampleCanvas());
         colorExamplesRenderer.draw();
@@ -48,21 +46,32 @@ public class GameController extends BaseController<GameView> {
         gameApplication.showMenu();
     }
 
-    private void changeColor(double mouseX) {
+    private void changeColorClicked(double mouseX) {
         nowPaintedColor = colorExamplesRenderer.handleMouseClick(mouseX, nowPaintedColor);
+    }
+
+    private void paintPixelClicked(double mouseX, double mouseY) {
+        Pixel pixel = rendererField.transformToPixelCoordinates(mouseX, mouseY);
+        if (pixel != null) {
+            clientService.paintPixel(gameCode, pixel, nowPaintedColor);
+        }
     }
 
 
     public void showGame(Game game) {
-        this.gameCode = gameCode;
-        this.game = game;
-        this.rendererField = new PixelBattleRenderer(view.getCanvas(), game.getCanvas());
-        System.out.println(game.getCanvas().getWidth() + " " + game.getCanvas().getHeight());
-        rendererField.draw();
+        this.gameCode = game.getGameCode();
+        updateCanvas(game.getCanvas());
         gameApplication.setView(view);
     }
 
-    public void updateGame() {
+    public void updateCanvas(PixelCanvas canvas) {
+        rendererField = new PixelBattleRenderer(view.getCanvas(), canvas);
+        rendererField.draw();
+    }
 
+    public void finishGame() {
+        view.getCanvas().setOnMouseClicked(e -> {return;});
+        view.getColorExampleCanvas().setOnMouseClicked(e -> {return;});
+        gameFinished.setValue(true);
     }
 }

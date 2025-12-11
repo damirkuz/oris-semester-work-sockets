@@ -27,7 +27,6 @@ public class MenuController extends BaseController<MenuView> {
     }
 
     public void refreshRooms(List<RoomDto> roomDtos) {
-        System.out.println(roomDtos);
         view.getRooms().setAll(roomDtos);
     }
 

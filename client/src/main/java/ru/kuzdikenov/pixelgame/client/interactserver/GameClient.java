@@ -26,6 +26,7 @@ public class GameClient {
     }
 
     public void send(String message) {
+
         clientThread.out.println(message);
     }
 

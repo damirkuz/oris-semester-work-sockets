@@ -26,18 +26,6 @@ public class ServerConnectView extends BaseView {
         return new AnchorPane(vBox);
     }
 
-    public Label getNameLabel() {
-        return nameLabel;
-    }
-
-    public Label getHostLabel() {
-        return hostLabel;
-    }
-
-    public Label getPortLabel() {
-        return portLabel;
-    }
-
     public TextField getName() {
         return name;
     }

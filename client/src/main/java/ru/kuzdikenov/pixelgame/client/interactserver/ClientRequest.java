@@ -1,8 +1,8 @@
 package ru.kuzdikenov.pixelgame.client.interactserver;
 
+import ru.kuzdikenov.pixelgame.common.dto.PaintPixelUpdateDto;
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
-import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 
@@ -51,5 +51,12 @@ public class ClientRequest {
 
     public void startGame(String roomCode) {
         gameClient.send(messageUtil.composeMessage(MessageType.START_GAME, roomCode));
+    }
+
+    public void paintPixel(PaintPixelUpdateDto paintPixelUpdateDto) {
+        gameClient.send(messageUtil.composeMessage(
+                MessageType.PAINT_PIXEL,
+                serializeUtil.packPaintedPixel(paintPixelUpdateDto)
+        ));
     }
 }

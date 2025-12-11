@@ -2,10 +2,12 @@ package ru.kuzdikenov.pixelgame.server;
 
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.server.interactclient.ServerHandler;
+import ru.kuzdikenov.pixelgame.server.interactclient.ServerRequest;
 import ru.kuzdikenov.pixelgame.server.interactclient.UserSessionManager;
 import ru.kuzdikenov.pixelgame.server.service.GameService;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
 import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
+import ru.kuzdikenov.pixelgame.server.service.TimerService;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -33,11 +35,13 @@ public class PixelBattleServer {
     public static void main(String[] args) {
         RandomGenerator randomGenerator = new RandomGenerator(new Random());
         UserSessionManager userSessionManager = new UserSessionManager();
+        ServerRequest serverRequest = new ServerRequest();
+        TimerService timerService = new TimerService();
         RoomService roomService = new RoomService(randomGenerator);
-        GameService gameService = new GameService(userSessionManager);
+        GameService gameService = new GameService(userSessionManager, timerService, serverRequest);
 
         PixelBattleServer pixelBattleServer = new PixelBattleServer(new CopyOnWriteArrayList<>(),
-                new ServerHandler(roomService, gameService, userSessionManager, randomGenerator));
+                new ServerHandler(roomService, gameService, userSessionManager, serverRequest, randomGenerator));
         pixelBattleServer.start();
     }
 
@@ -75,13 +79,13 @@ public class PixelBattleServer {
 
         @Override
         public void run() {
-            while (true) {
-                try {
-                    String line = in.readLine();
-                    server.serverHandler.handle(this, line);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+            try {
+                String message;
+                while ((message = in.readLine()) != null) {
+                    server.serverHandler.handle(this, message);
                 }
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
         }
 

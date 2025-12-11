@@ -4,9 +4,12 @@ import javafx.application.Platform;
 import ru.kuzdikenov.pixelgame.client.controller.GameController;
 import ru.kuzdikenov.pixelgame.client.controller.MenuController;
 import ru.kuzdikenov.pixelgame.client.controller.RoomController;
+import ru.kuzdikenov.pixelgame.common.dto.PaintPixelUpdateDto;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.model.Game;
-import ru.kuzdikenov.pixelgame.common.model.User;
+import ru.kuzdikenov.pixelgame.common.model.MyColor;
+import ru.kuzdikenov.pixelgame.common.model.Pixel;
+import ru.kuzdikenov.pixelgame.common.model.PixelCanvas;
 
 import java.util.List;
 
@@ -61,6 +64,11 @@ public class ClientService implements ServerListener {
         clientRequest.startGame(roomCode);
     }
 
+    public void paintPixel(String gameCode, Pixel pixel, MyColor color) {
+        PaintPixelUpdateDto paintPixelUpdateDto = new PaintPixelUpdateDto(gameCode, pixel, color);
+        clientRequest.paintPixel(paintPixelUpdateDto);
+    }
+
     public void getRoomInfo(String roomCode) {
         clientRequest.getRoomInfo(roomCode);
     }
@@ -83,6 +91,16 @@ public class ClientService implements ServerListener {
     @Override
     public void gameStarted(Game game) {
         Platform.runLater(() -> gameController.showGame(game));
+    }
+
+    @Override
+    public void canvasUpdated(PixelCanvas canvas) {
+        Platform.runLater(() -> gameController.updateCanvas(canvas));
+    }
+
+    @Override
+    public void gameFinished() {
+        Platform.runLater(() -> gameController.finishGame());
     }
 
 }

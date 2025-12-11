@@ -1,11 +1,9 @@
 package ru.kuzdikenov.pixelgame.common.util;
 
+import ru.kuzdikenov.pixelgame.common.dto.PaintPixelUpdateDto;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
-import ru.kuzdikenov.pixelgame.common.model.PixelCanvas;
-import ru.kuzdikenov.pixelgame.common.model.Game;
-import ru.kuzdikenov.pixelgame.common.model.User;
-import ru.kuzdikenov.pixelgame.common.model.MyColor;
+import ru.kuzdikenov.pixelgame.common.model.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -79,7 +77,6 @@ public class SerializeUtil {
 
     public String packGame(Game game) {
         if (game == null) return "";
-        // code#users#canvas#duration
         return game.getGameCode()
                 + DefaultSettings.DELIMITER_LEVEL_3
                 + packUsers(game.getUsers())
@@ -119,8 +116,7 @@ public class SerializeUtil {
     }
 
 
-    // Формат: W,H|R-G-B:Count,R-G-B:Count...
-    private String packCanvas(PixelCanvas canvas) {
+    public String packCanvas(PixelCanvas canvas) {
         if (canvas == null) return "";
 
         StringBuilder sb = new StringBuilder();
@@ -134,20 +130,19 @@ public class SerializeUtil {
         int count = 1;
 
         for (int i = 1; i < pixels.length; i++) {
-            if (pixels[i].equals(current)) { // record сравнивается по .equals() корректно
+            if (pixels[i].equals(current)) {
                 count++;
             } else {
-                // Записываем серию: "R-G-B:Count,"
                 sb.append(packColor(current))
-                        .append(DefaultSettings.DELIMITER_CANVAS_PAIR) // ":"
+                        .append(DefaultSettings.DELIMITER_CANVAS_PAIR)
                         .append(count)
-                        .append(DefaultSettings.DELIMITER_CANVAS_GROUP); // ","
+                        .append(DefaultSettings.DELIMITER_CANVAS_GROUP);
 
                 current = pixels[i];
                 count = 1;
             }
         }
-        // Последняя серия
+
         sb.append(packColor(current))
                 .append(DefaultSettings.DELIMITER_CANVAS_PAIR)
                 .append(count);
@@ -155,13 +150,12 @@ public class SerializeUtil {
         return sb.toString();
     }
 
-    private PixelCanvas unpackCanvas(String value) {
+    public PixelCanvas unpackCanvas(String value) {
         if (value == null || value.isEmpty()) return new PixelCanvas(10, 10);
 
         String[] mainParts = value.split(Pattern.quote(DefaultSettings.DELIMITER_CANVAS_HEADER)); // "|"
         if (mainParts.length < 1) return new PixelCanvas(10, 10);
 
-        // 1. Размеры
         String[] dims = mainParts[0].split(",");
         int w = Integer.parseInt(dims[0]);
         int h = Integer.parseInt(dims[1]);
@@ -170,7 +164,6 @@ public class SerializeUtil {
 
         if (mainParts.length < 2 || mainParts[1].isEmpty()) return canvas;
 
-        // 2. Распаковка RLE
         List<MyColor> colors = new ArrayList<>(w * h);
 
         String[] groups = mainParts[1].split(Pattern.quote(DefaultSettings.DELIMITER_CANVAS_GROUP)); // ","
@@ -178,7 +171,6 @@ public class SerializeUtil {
         for (String group : groups) {
             String[] pair = group.split(Pattern.quote(DefaultSettings.DELIMITER_CANVAS_PAIR)); // ":"
 
-            // pair[0] = "R-G-B", pair[1] = "Count"
             MyColor color = unpackColor(pair[0]);
             int count = Integer.parseInt(pair[1]);
 
@@ -189,5 +181,26 @@ public class SerializeUtil {
 
         canvas.setFromFlattened(colors.toArray(new MyColor[0]));
         return canvas;
+    }
+
+    public String packPaintedPixel(PaintPixelUpdateDto pixelDto) {
+        return pixelDto.gameCode() + DefaultSettings.DELIMITER_LEVEL_1 + packPixel(pixelDto.pixel()) + DefaultSettings.DELIMITER_LEVEL_1 + packColor(pixelDto.color());
+    }
+
+    public PaintPixelUpdateDto unpackPaintedPixel(String value) {
+        if (value == null || value.isEmpty()) return null;
+        String[] parts = value.split(Pattern.quote(DefaultSettings.DELIMITER_LEVEL_1), 3);
+        return new PaintPixelUpdateDto(parts[0] , unpackPixel(parts[1]), unpackColor(parts[2]));
+    }
+
+    private String packPixel(Pixel pixel) {
+        return pixel.x() + DefaultSettings.DELIMITER_LEVEL_0 + pixel.y();
+    }
+
+    private Pixel unpackPixel(String value) {
+        if (value == null || value.isEmpty()) return null;
+        String[] parts = value.split(Pattern.quote(DefaultSettings.DELIMITER_LEVEL_0), 2);
+        return new Pixel(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+
     }
 }

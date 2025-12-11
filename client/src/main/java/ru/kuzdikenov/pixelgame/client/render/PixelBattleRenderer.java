@@ -1,12 +1,10 @@
 package ru.kuzdikenov.pixelgame.client.render;
 
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
-import ru.kuzdikenov.pixelgame.common.model.ColorExample;
 import ru.kuzdikenov.pixelgame.common.model.MyColor;
 import ru.kuzdikenov.pixelgame.common.model.PixelCanvas;
+import ru.kuzdikenov.pixelgame.common.model.Pixel;
 
 public class PixelBattleRenderer extends BaseRenderer {
 
@@ -43,17 +41,15 @@ public class PixelBattleRenderer extends BaseRenderer {
 
 
 
-    public void handleMouseClick(double mouseX, double mouseY, MyColor color) {
+    public Pixel transformToPixelCoordinates(double mouseX, double mouseY) {
         int gridX = (int) (mouseX / pixelSize);
         int gridY = (int) (mouseY / pixelSize);
 
         if (gridX >= 0 && gridX < pixelCanvas.getWidth() &&
                 gridY >= 0 && gridY < pixelCanvas.getHeight()) {
-
-            System.out.println("Clicked on pixel: " + gridX + ", " + gridY);
-            pixelCanvas.setPixel(gridX, gridY, color);
-            draw();
+            return new Pixel(gridX, gridY);
         }
+        return null;
     }
 }
 

@@ -1,6 +1,6 @@
 package ru.kuzdikenov.pixelgame.common.model;
 
-public record Point(
+public record Pixel(
         int x,
         int y
 ) {
