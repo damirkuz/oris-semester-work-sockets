@@ -2,6 +2,7 @@ package ru.kuzdikenov.pixelgame.server;
 
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.server.interactclient.ServerHandler;
+import ru.kuzdikenov.pixelgame.server.interactclient.UserSessionManager;
 import ru.kuzdikenov.pixelgame.server.service.GameService;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
 import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
@@ -16,27 +17,28 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class GameServer {
+public class PixelBattleServer {
 
     private final static int SERVER_PORT = 5555;
 
     private final List<Client> clients;
     private final ServerHandler serverHandler;
 
-    public GameServer(List<Client> clients, ServerHandler serverHandler) {
+    public PixelBattleServer(List<Client> clients, ServerHandler serverHandler) {
         this.clients = clients;
         this.serverHandler = serverHandler;
     }
 
 
     public static void main(String[] args) {
+        RandomGenerator randomGenerator = new RandomGenerator(new Random());
+        UserSessionManager userSessionManager = new UserSessionManager();
+        RoomService roomService = new RoomService(randomGenerator);
+        GameService gameService = new GameService(userSessionManager);
 
-        RoomService roomService = new RoomService(new RandomGenerator(new Random()));
-        GameService gameService = new GameService();
-
-        GameServer gameServer = new GameServer(new CopyOnWriteArrayList<>(),
-                new ServerHandler(roomService, gameService));
-        gameServer.start();
+        PixelBattleServer pixelBattleServer = new PixelBattleServer(new CopyOnWriteArrayList<>(),
+                new ServerHandler(roomService, gameService, userSessionManager, randomGenerator));
+        pixelBattleServer.start();
     }
 
     public void start() {
@@ -61,11 +63,11 @@ public class GameServer {
     public static class Client implements Runnable {
         private BufferedReader in;
         private PrintWriter out;
-        private GameServer server;
+        private PixelBattleServer server;
         private User user;
 
 
-        public Client(BufferedReader in, PrintWriter out, GameServer server) {
+        public Client(BufferedReader in, PrintWriter out, PixelBattleServer server) {
             this.in = in;
             this.out = out;
             this.server = server;

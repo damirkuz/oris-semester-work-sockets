@@ -4,6 +4,7 @@ import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
+import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 
 public class ClientRequest {
 
@@ -12,10 +13,12 @@ public class ClientRequest {
     private final GameClient gameClient;
 
     private MessageUtil messageUtil;
+    private SerializeUtil serializeUtil;
 
     public ClientRequest(GameClient gameClient) {
         this.gameClient = gameClient;
         this.messageUtil = new MessageUtil();
+        this.serializeUtil = new SerializeUtil();
     }
 
     public void createRoom() {
@@ -30,8 +33,8 @@ public class ClientRequest {
         gameClient.send(messageUtil.composeMessage(MessageType.JOIN_ROOM, roomCode));
     }
 
-    public void register(User user) {
-        gameClient.send(messageUtil.composeMessage(MessageType.REGISTER, user.name()));
+    public void register(String username) {
+        gameClient.send(messageUtil.composeMessage(MessageType.REGISTER, username));
     }
 
     public void getRoomInfo(String roomCode) {

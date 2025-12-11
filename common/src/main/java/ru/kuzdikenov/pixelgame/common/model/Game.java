@@ -15,6 +15,19 @@ public class Game {
         this.duration = duration;
     }
 
-    public void stop() {}
+    public List<User> getUsers() {
+        return users;
+    }
 
+    public String getGameCode() {
+        return gameCode;
+    }
+
+    public Canvas getCanvas() {
+        return canvas;
+    }
+
+    public int getDuration() {
+        return duration;
+    }
 }

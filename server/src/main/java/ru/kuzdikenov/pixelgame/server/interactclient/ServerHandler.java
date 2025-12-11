@@ -5,16 +5,17 @@ import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.model.Game;
 import ru.kuzdikenov.pixelgame.common.model.User;
 import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
+import ru.kuzdikenov.pixelgame.common.util.RandomGenerator;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
-import ru.kuzdikenov.pixelgame.server.GameServer;
+import ru.kuzdikenov.pixelgame.server.PixelBattleServer;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.model.Room;
+import ru.kuzdikenov.pixelgame.server.model.UserSession;
 import ru.kuzdikenov.pixelgame.server.service.GameService;
 import ru.kuzdikenov.pixelgame.server.service.RoomService;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ServerHandler {
 
@@ -23,17 +24,21 @@ public class ServerHandler {
 
     private final RoomService roomService;
     private final GameService gameService;
+    private final UserSessionManager userSessionManager;
+    private final RandomGenerator randomGenerator;
     private MessageUtil messageUtil;
     private SerializeUtil serializeUtil;
 
-    public ServerHandler(RoomService roomService, GameService gameService) {
+    public ServerHandler(RoomService roomService, GameService gameService, UserSessionManager userSessionManager, RandomGenerator randomGenerator) {
         this.roomService = roomService;
         this.gameService = gameService;
+        this.userSessionManager = userSessionManager;
+        this.randomGenerator = randomGenerator;
         this.messageUtil = new MessageUtil();
         this.serializeUtil = new SerializeUtil();
     }
 
-    public void handle(GameServer.Client client, String line) {
+    public void handle(PixelBattleServer.Client client, String line) {
         MessageType messageType = messageUtil.getMessageType(line);
 
         switch (messageType) {
@@ -43,19 +48,19 @@ public class ServerHandler {
             case JOIN_ROOM -> handleJoinRoom(client, line);
             case LEFT_ROOM -> handleLeftRoom(client, line);
             case GET_ROOM_INFO -> handleGetRoomInfo(client, line);
-            case SEND_PIXEL -> handleSendPixel(client, line);
+            case SET_PIXEL -> handleSendPixel(client, line);
             case START_GAME -> handleStartGame(client, line);
         }
     }
 
-    private void handleLeftRoom(GameServer.Client client, String line) {
+    private void handleLeftRoom(PixelBattleServer.Client client, String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
 
         roomService.removeUserFromRoom(roomCode, client.getUser());
     }
 
-    private void handleGetRoomInfo(GameServer.Client client, String line) {
+    private void handleGetRoomInfo(PixelBattleServer.Client client, String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
 
@@ -69,18 +74,19 @@ public class ServerHandler {
         ));
     }
 
-    private void handleRegister(GameServer.Client client, String line) {
+    private void handleRegister(PixelBattleServer.Client client, String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
-        User user = new User(delimitedParser.getPart(1));
+        User user = new User(randomGenerator.generateUserId(), delimitedParser.getPart(1));
+        userSessionManager.createSession(user, client);
         client.setUser(user);
     }
 
-    private void handleCreateRoom(GameServer.Client client, String line) {
+    private void handleCreateRoom(PixelBattleServer.Client client, String line) {
         roomService.createRoom();
         handleGetRooms(client, line);
     }
 
-    private void handleGetRooms(GameServer.Client client, String line) {
+    private void handleGetRooms(PixelBattleServer.Client client, String line) {
 
         List<RoomDto> roomDtos = roomService.getWaitingRoomList()
                 .stream()
@@ -91,7 +97,7 @@ public class ServerHandler {
         client.getOut().println(messageUtil.composeMessage(MessageType.SEND_ACTUAL_ROOMS, rooms));
     }
 
-    private void handleJoinRoom(GameServer.Client client, String line) {
+    private void handleJoinRoom(PixelBattleServer.Client client, String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
 
@@ -102,22 +108,31 @@ public class ServerHandler {
         }
     }
 
-    private void handleSendPixel(GameServer.Client client, String line) {
+    private void handleSendPixel(PixelBattleServer.Client client, String line) {
 
     }
 
-    private void handleStartGame(GameServer.Client client, String line) {
+    private void handleStartGame(PixelBattleServer.Client client, String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
 
         Room room = roomService.getRoomFromWaiting(roomCode);
+        roomService.removeRoom(roomCode);
         Game game = gameService.startGame(room);
-        if (game != null) {
 
+
+        if (game != null) {
+            for (User user: game.getUsers()) {
+                UserSession userSession = userSessionManager.getSession(user.id());
+                sendGameInfo(userSession.client(), game);
+            }
         }
     }
 
-    private void sendGameInfo(GameServer.Client client, Game game) {
-
+    private void sendGameInfo(PixelBattleServer.Client client, Game game) {
+        client.getOut().println(messageUtil.composeMessage(
+                MessageType.SEND_GAME_INFO, serializeUtil.packGame(game)
+        ));
     }
+
 }

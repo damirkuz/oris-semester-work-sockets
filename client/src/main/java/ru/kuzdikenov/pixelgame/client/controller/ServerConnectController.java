@@ -39,7 +39,7 @@ public class ServerConnectController extends BaseController<ServerConnectView> {
             return;
         }
 
-        clientService.register(new User(view.getName().getText()));
+        clientService.register(view.getName().getText());
         clientService.getRooms();
         gameApplication.showMenu();
     }

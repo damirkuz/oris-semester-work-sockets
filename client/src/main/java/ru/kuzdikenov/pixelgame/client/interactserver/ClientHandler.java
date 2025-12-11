@@ -4,6 +4,7 @@ package ru.kuzdikenov.pixelgame.client.interactserver;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
+import ru.kuzdikenov.pixelgame.common.model.Game;
 import ru.kuzdikenov.pixelgame.common.util.DelimitedParser;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
@@ -33,7 +34,15 @@ public class ClientHandler {
             case SEND_ACTUAL_ROOMS -> handleSendRooms(clientThread, line);
             case SEND_JOINED_ROOM -> handleJoinedRoom(clientThread, line);
             case SEND_ROOM_INFO -> handleSendRoomInfo(clientThread, line);
+            case SEND_GAME_INFO -> handleSendGameInfo(clientThread, line);
         }
+    }
+
+    private void handleSendGameInfo(GameClient.ClientThread clientThread, String line) {
+        DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
+        Game game = serializeUtil.unpackGame(delimitedParser.getPart(1));
+
+        clientService.gameStarted(game);
     }
 
     private void handleSendRooms(GameClient.ClientThread clientThread, String line) {

@@ -1,9 +1,11 @@
 package ru.kuzdikenov.pixelgame.client.interactserver;
 
 import javafx.application.Platform;
+import ru.kuzdikenov.pixelgame.client.controller.GameController;
 import ru.kuzdikenov.pixelgame.client.controller.MenuController;
 import ru.kuzdikenov.pixelgame.client.controller.RoomController;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
+import ru.kuzdikenov.pixelgame.common.model.Game;
 import ru.kuzdikenov.pixelgame.common.model.User;
 
 import java.util.List;
@@ -13,6 +15,7 @@ public class ClientService implements ServerListener {
     private final ClientRequest clientRequest;
     private MenuController menuController;
     private RoomController roomController;
+    private GameController gameController;
 
     public ClientService(ClientRequest clientRequest) {
         this.clientRequest = clientRequest;
@@ -24,6 +27,10 @@ public class ClientService implements ServerListener {
 
     public void setRoomController(RoomController roomController) {
         this.roomController = roomController;
+    }
+
+    public void setGameController(GameController gameController) {
+        this.gameController = gameController;
     }
 
     public void getRooms() {
@@ -42,8 +49,8 @@ public class ClientService implements ServerListener {
         clientRequest.leftRoom(roomCode);
     }
 
-    public void register(User user) {
-        clientRequest.register(user);
+    public void register(String username) {
+        clientRequest.register(username);
     }
 
     public void startGame(String roomCode) {
@@ -67,6 +74,11 @@ public class ClientService implements ServerListener {
     @Override
     public void roomInfoReceived(RoomDto roomDto) {
         Platform.runLater(() -> roomController.updateRoomInfo(roomDto));
+    }
+
+    @Override
+    public void gameStarted(Game game) {
+        Platform.runLater(() -> gameController.showGame(game));
     }
 
 }

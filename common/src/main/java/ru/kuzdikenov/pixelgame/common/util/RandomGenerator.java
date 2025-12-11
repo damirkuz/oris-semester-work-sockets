@@ -1,6 +1,7 @@
 package ru.kuzdikenov.pixelgame.common.util;
 
 import java.util.Random;
+import java.util.UUID;
 
 public class RandomGenerator {
 
@@ -19,5 +20,9 @@ public class RandomGenerator {
             sb.append((char) random.nextInt(ASCII_LETTER_A, ASCII_LETTER_Z + 1));
         }
         return sb.toString();
+    }
+
+    public String generateUserId() {
+        return UUID.randomUUID().toString();
     }
 }
