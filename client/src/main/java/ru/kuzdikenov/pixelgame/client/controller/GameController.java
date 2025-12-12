@@ -1,13 +1,19 @@
 package ru.kuzdikenov.pixelgame.client.controller;
 
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.util.Duration;
 import ru.kuzdikenov.pixelgame.client.interactserver.ClientService;
 import ru.kuzdikenov.pixelgame.client.render.ColorExamplesRenderer;
 import ru.kuzdikenov.pixelgame.client.render.PixelBattleRenderer;
+import ru.kuzdikenov.pixelgame.client.util.ImageSaver;
 import ru.kuzdikenov.pixelgame.client.view.GameView;
 import ru.kuzdikenov.pixelgame.common.model.*;
+
+import java.io.File;
 
 public class GameController extends BaseController<GameView> {
 
@@ -17,10 +23,14 @@ public class GameController extends BaseController<GameView> {
     private ColorExamplesRenderer colorExamplesRenderer;
     private MyColor nowPaintedColor;
     private final BooleanProperty gameFinished;
+    private final ImageSaver imageSaver;
+    private int timeSeconds;
+    private Timeline timeline;
 
     public GameController(GameView view, ClientService clientService) {
         super(view);
         this.clientService = clientService;
+        this.imageSaver = new ImageSaver();
         this.nowPaintedColor = ColorExample.BLACK.getColor();
         this.gameFinished = new SimpleBooleanProperty(false);
         init();
@@ -31,12 +41,8 @@ public class GameController extends BaseController<GameView> {
         view.getGameFinishedLabel().visibleProperty().bind(gameFinished);
         view.getGameFinishedLabel().managedProperty().bind(gameFinished);
         view.getExitGameButton().setOnAction(_ -> leftGame());
-        view.getCanvas().setOnMouseClicked(
-                e -> paintPixelClicked(e.getX(), e.getY())
-        );
-        view.getColorExampleCanvas().setOnMouseClicked(
-                e -> changeColorClicked(e.getX())
-        );
+        view.getDownloadPictureButton().setOnAction(_ -> saveCanvasImage());
+
         colorExamplesRenderer = new ColorExamplesRenderer(view.getColorExampleCanvas());
         colorExamplesRenderer.draw();
     }
@@ -57,9 +63,29 @@ public class GameController extends BaseController<GameView> {
         }
     }
 
+    private void saveCanvasImage() {
+        File folder = new File("images");
+        if (!folder.exists()) {
+            folder.mkdirs();
+        }
+
+        File file = new File(folder, "canvas" + System.currentTimeMillis() + ".png");
+        imageSaver.saveCanvas(view.getCanvas(), file);
+    }
 
     public void showGame(Game game) {
+        timeSeconds = game.duration();
+        startTimer();
         this.gameCode = game.gameCode();
+        gameFinished.setValue(false);
+
+        view.getCanvas().setOnMouseClicked(
+                e -> paintPixelClicked(e.getX(), e.getY())
+        );
+        view.getColorExampleCanvas().setOnMouseClicked(
+                e -> changeColorClicked(e.getX())
+        );
+
         updateCanvas(game.getCanvas());
         gameApplication.setView(view);
     }
@@ -73,5 +99,24 @@ public class GameController extends BaseController<GameView> {
         view.getCanvas().setOnMouseClicked(_ -> {});
         view.getColorExampleCanvas().setOnMouseClicked(_ -> {});
         gameFinished.setValue(true);
+    }
+
+    public void startTimer() {
+        timeline = new Timeline();
+        timeline.setCycleCount(Timeline.INDEFINITE);
+
+        timeline.getKeyFrames().add(
+                new KeyFrame(Duration.seconds(1), _ -> {
+                    timeSeconds--;
+                    view.getTimerLabel().setText("Осталось секунд: " + timeSeconds);
+
+                    if (timeSeconds <= 0) {
+                        timeline.stop();
+                        finishGame();
+                    }
+                })
+        );
+
+        timeline.playFromStart();
     }
 }

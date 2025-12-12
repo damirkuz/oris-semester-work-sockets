@@ -19,12 +19,13 @@ public class GameView extends BaseView {
     private final Canvas colorExampleCanvas = new Canvas(10 * 4 * DefaultSettings.PIXEL_SIZE, 4 * DefaultSettings.PIXEL_SIZE);
     private final Button downloadPictureButton = new Button("Скачать рисунок");
     private final Label gameFinishedLabel = new Label("Игра окончена!");
+    private final Label timerLabel = new Label("Осталось секунд: ");
 
     @Override
     public Parent createView() {
         BorderPane borderPane = new BorderPane();
         borderPane.setTop(exitGameButton);
-        VBox vBox = new VBox(gameFinishedLabel, exitGameButton, downloadPictureButton, canvas);
+        VBox vBox = new VBox(gameFinishedLabel, exitGameButton, downloadPictureButton, timerLabel, canvas);
         vBox.setAlignment(Pos.CENTER);
         vBox.setSpacing(5);
 
@@ -54,5 +55,9 @@ public class GameView extends BaseView {
 
     public Label getGameFinishedLabel() {
         return gameFinishedLabel;
+    }
+
+    public Label getTimerLabel() {
+        return timerLabel;
     }
 }
