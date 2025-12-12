@@ -6,10 +6,7 @@ import ru.kuzdikenov.pixelgame.client.controller.MenuController;
 import ru.kuzdikenov.pixelgame.client.controller.RoomController;
 import ru.kuzdikenov.pixelgame.common.dto.PaintPixelUpdateDto;
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
-import ru.kuzdikenov.pixelgame.common.model.Game;
-import ru.kuzdikenov.pixelgame.common.model.MyColor;
-import ru.kuzdikenov.pixelgame.common.model.Pixel;
-import ru.kuzdikenov.pixelgame.common.model.PixelCanvas;
+import ru.kuzdikenov.pixelgame.common.model.*;
 
 import java.util.List;
 
@@ -60,8 +57,9 @@ public class ClientService implements ServerListener {
         clientRequest.register(username);
     }
 
-    public void startGame(String roomCode) {
-        clientRequest.startGame(roomCode);
+    public void startGame(String roomCode, int gameDuration) {
+        GameStartConfig gameStartConfig = new GameStartConfig(roomCode, gameDuration);
+        clientRequest.startGame(gameStartConfig);
     }
 
     public void paintPixel(String gameCode, Pixel pixel, MyColor color) {

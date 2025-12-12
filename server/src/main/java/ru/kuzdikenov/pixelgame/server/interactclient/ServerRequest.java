@@ -1,11 +1,14 @@
 package ru.kuzdikenov.pixelgame.server.interactclient;
 
+import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.model.Game;
 import ru.kuzdikenov.pixelgame.common.model.PixelCanvas;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 import ru.kuzdikenov.pixelgame.server.PixelBattleServer;
+
+import java.util.List;
 
 public class ServerRequest {
 
@@ -34,5 +37,21 @@ public class ServerRequest {
                 MessageType.SEND_GAME_FINISHED, ""
         ));
     }
+
+    public void sendRoomInfo(PixelBattleServer.Client client, RoomDto roomDto) {
+        client.getOut().println(messageUtil.composeMessage(
+                MessageType.SEND_ROOM_INFO, serializeUtil.packRoom(roomDto)
+        ));
+    }
+
+    public void sendJoinedRoom(PixelBattleServer.Client client, String roomCode) {
+        client.getOut().println(messageUtil.composeMessage(MessageType.SEND_JOINED_ROOM, roomCode));
+    }
+
+    public void sendActualRooms(PixelBattleServer.Client client, List<RoomDto> roomDtos) {
+        client.getOut().println(messageUtil.composeMessage(MessageType.SEND_ACTUAL_ROOMS, serializeUtil.packRooms(roomDtos)));
+    }
+
+
 
 }

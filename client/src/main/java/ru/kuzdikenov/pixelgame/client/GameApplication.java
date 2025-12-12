@@ -24,6 +24,9 @@ public class GameApplication extends Application {
 
     private GameClient gameClient;
 
+    public static void main(String[] args) {
+        launch(args);
+    }
 
     @Override
     public void start(Stage stage) {

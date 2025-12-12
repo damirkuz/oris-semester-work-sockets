@@ -67,11 +67,7 @@ public class ServerHandler {
         PixelCanvas canvas = gameService.paintPixel(pixelDto);
 
         if (canvas != null) {
-            Game game = gameService.getGame(pixelDto.gameCode());
-            for (User user: game.users()) {
-                UserSession userSession = userSessionManager.getSession(user.id());
-                serverRequest.sendCanvasUpdate(userSession.client(), canvas);
-            }
+            declareUsersInGameThatCanvasUpdated(pixelDto, canvas);
         }
 
     }
@@ -87,6 +83,8 @@ public class ServerHandler {
         String roomCode = delimitedParser.getPart(1);
 
         roomService.removeUserFromRoom(roomCode, client.getUser());
+
+        declareUsersInRoomAboutChanging(roomCode);
     }
 
     private void handleGetRoomInfo(PixelBattleServer.Client client, String line) {
@@ -97,10 +95,8 @@ public class ServerHandler {
         if (room == null) {
             return;
         }
-        RoomDto roomDto = room.getRoomDto();
-        client.getOut().println(messageUtil.composeMessage(
-                MessageType.SEND_ROOM_INFO, serializeUtil.packRoom(roomDto)
-        ));
+
+        serverRequest.sendRoomInfo(client, room.getRoomDto());
     }
 
     private void handleRegister(PixelBattleServer.Client client, String line) {
@@ -121,9 +117,7 @@ public class ServerHandler {
                 .stream()
                 .map(Room::getRoomDto).toList();
 
-        String rooms = serializeUtil.packRooms(roomDtos);
-
-        client.getOut().println(messageUtil.composeMessage(MessageType.SEND_ACTUAL_ROOMS, rooms));
+        serverRequest.sendActualRooms(client, roomDtos);
     }
 
     private void handleJoinRoom(PixelBattleServer.Client client, String line) {
@@ -133,24 +127,44 @@ public class ServerHandler {
         boolean entered = roomService.enterTheRoom(client.getUser(), roomCode);
 
         if (entered) {
-            client.getOut().println(messageUtil.composeMessage(MessageType.SEND_JOINED_ROOM, roomCode));
+            declareUsersInRoomAboutChanging(roomCode);
         }
     }
 
     private void handleStartGame(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
-        String roomCode = delimitedParser.getPart(1);
+        GameStartConfig gameStartConfig = serializeUtil.unpackGameStartConfig(delimitedParser.getPart(1));
 
-        Room room = roomService.getRoomFromWaiting(roomCode);
-        roomService.removeRoom(roomCode);
-        Game game = gameService.startGame(room);
+        Room room = roomService.getRoomFromWaiting(gameStartConfig.roomCode());
+        roomService.removeRoom(gameStartConfig.roomCode());
+        Game game = gameService.startGame(room, gameStartConfig);
 
 
         if (game != null) {
-            for (User user: game.users()) {
-                UserSession userSession = userSessionManager.getSession(user.id());
-                serverRequest.sendGameInfo(userSession.client(), game);
-            }
+            declareUsersInRoomThatGameStarted(game);
+        }
+    }
+
+    private void declareUsersInRoomAboutChanging(String roomCode) {
+        Room room = roomService.getRoomFromWaiting(roomCode);
+        for (User user: room.getUsers()) {
+            PixelBattleServer.Client client1 = userSessionManager.getSession(user.id()).client();
+            serverRequest.sendJoinedRoom(client1, roomCode);
+        }
+    }
+
+    private void declareUsersInRoomThatGameStarted(Game game) {
+        for (User user: game.users()) {
+            UserSession userSession = userSessionManager.getSession(user.id());
+            serverRequest.sendGameInfo(userSession.client(), game);
+        }
+    }
+
+    private void declareUsersInGameThatCanvasUpdated(PaintPixelUpdateDto pixelDto, PixelCanvas canvas) {
+        Game game = gameService.getGame(pixelDto.gameCode());
+        for (User user: game.users()) {
+            UserSession userSession = userSessionManager.getSession(user.id());
+            serverRequest.sendCanvasUpdate(userSession.client(), canvas);
         }
     }
 }

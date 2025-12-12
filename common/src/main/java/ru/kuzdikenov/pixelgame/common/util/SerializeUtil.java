@@ -203,4 +203,14 @@ public class SerializeUtil {
         return new Pixel(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
 
     }
+
+    public String packGameStartConfig(GameStartConfig gameStartConfig) {
+        return gameStartConfig.roomCode() + DefaultSettings.DELIMITER_LEVEL_0 + gameStartConfig.duration();
+    }
+
+    public GameStartConfig unpackGameStartConfig(String value) {
+        if (value == null || value.isEmpty()) return null;
+        String[] parts = value.split(Pattern.quote(DefaultSettings.DELIMITER_LEVEL_0), 2);
+        return new GameStartConfig(parts[0], Integer.parseInt(parts[1]));
+    }
 }

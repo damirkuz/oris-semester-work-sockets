@@ -74,8 +74,7 @@ public class GameController extends BaseController<GameView> {
     }
 
     public void showGame(Game game) {
-        timeSeconds = game.duration();
-        startTimer();
+        startTimer(game.duration());
         this.gameCode = game.gameCode();
         gameFinished.setValue(false);
 
@@ -99,24 +98,39 @@ public class GameController extends BaseController<GameView> {
         view.getCanvas().setOnMouseClicked(_ -> {});
         view.getColorExampleCanvas().setOnMouseClicked(_ -> {});
         gameFinished.setValue(true);
+        stopTimer();
     }
 
-    public void startTimer() {
+    public void startTimer(int duration) {
+        this.timeSeconds = duration;
+
+        if (timeline != null) {
+            timeline.stop();
+        }
+
         timeline = new Timeline();
         timeline.setCycleCount(Timeline.INDEFINITE);
 
         timeline.getKeyFrames().add(
-                new KeyFrame(Duration.seconds(1), _ -> {
+                new KeyFrame(Duration.seconds(1), event -> {
                     timeSeconds--;
                     view.getTimerLabel().setText("Осталось секунд: " + timeSeconds);
 
                     if (timeSeconds <= 0) {
-                        timeline.stop();
+                        stopTimer();
                         finishGame();
                     }
                 })
         );
 
+        view.getTimerLabel().setText("Осталось секунд: " + timeSeconds);
         timeline.playFromStart();
+    }
+
+    public void stopTimer() {
+        view.getTimerLabel().setText("Время вышло!");
+        if (timeline != null) {
+            timeline.stop();
+        }
     }
 }

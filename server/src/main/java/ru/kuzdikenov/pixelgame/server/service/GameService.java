@@ -25,14 +25,19 @@ public class GameService {
         this.activeGames = new ConcurrentHashMap<>();
     }
 
-    public Game startGame(Room room) {
+    public Game startGame(Room room, GameStartConfig gameStartConfig) {
         PixelCanvas pixelCanvas = new PixelCanvas(DefaultSettings.CANVAS_WIDTH, DefaultSettings.CANVAS_HEIGHT);
-        String gameCode = room.getRoomCode();
+        String gameCode = gameStartConfig.roomCode();
+        int duration = gameStartConfig.duration();
+
+        if (duration <= 0) {
+            duration = DefaultSettings.GAME_DURATION;
+        }
 
         Game game = new Game(gameCode,
                 pixelCanvas,
                 new ArrayList<>(room.getUsers()),
-                DefaultSettings.GAME_DURATION);
+                duration);
 
         activeGames.put(gameCode, game);
 
