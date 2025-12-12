@@ -19,11 +19,9 @@ public class MenuController extends BaseController<MenuView> {
     @Override
     public void init() {
 
-        view.getCreateRoomButton().setOnAction(e -> {
-            clientService.createRoom();
-        });
-        view.getRefreshRoomsButton().setOnAction(event -> clientService.getRooms());
-        view.setEnterRoomHandler(roomDto -> onEnterRoomClicked(roomDto));
+        view.getCreateRoomButton().setOnAction(_ -> clientService.createRoom());
+        view.getRefreshRoomsButton().setOnAction(_ -> clientService.getRooms());
+        view.setEnterRoomHandler(this::onEnterRoomClicked);
     }
 
     public void refreshRooms(List<RoomDto> roomDtos) {

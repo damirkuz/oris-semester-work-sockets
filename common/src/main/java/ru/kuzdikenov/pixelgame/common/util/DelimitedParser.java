@@ -2,14 +2,11 @@ package ru.kuzdikenov.pixelgame.common.util;
 
 import java.util.regex.Pattern;
 
-public final class DelimitedParser {
+public record DelimitedParser(String source, String delimiterRegex) {
 
-    private final String source;
-    private final String delimiterRegex;
-
-    public DelimitedParser(String source, String delimiter) {
+    public DelimitedParser(String source, String delimiterRegex) {
         this.source = source != null ? source : "";
-        this.delimiterRegex = Pattern.quote(delimiter);
+        this.delimiterRegex = Pattern.quote(delimiterRegex);
     }
 
     public String getPart(int index) {

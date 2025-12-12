@@ -1,9 +1,9 @@
 package ru.kuzdikenov.pixelgame.common.model;
 
 public class PixelCanvas {
-    private int width;
-    private int height;
-    private MyColor[][] field;
+    private final int width;
+    private final int height;
+    private final MyColor[][] field;
 
     public PixelCanvas(int width, int height) {
         this.width = width;
@@ -16,14 +16,6 @@ public class PixelCanvas {
         this.width = width;
         this.height = height;
         this.field = field;
-    }
-
-    public void hit(Pixel pixel, MyColor color) {
-        int row = pixel.y();
-        int col = pixel.x();
-
-
-        field[row][col] = color;
     }
 
     private void fillAllField(MyColor color) {
@@ -44,9 +36,6 @@ public class PixelCanvas {
         }
     }
 
-//    public synchronized MyColor getPixel(int x, int y) {
-//        return isValid(x, y) ? field[y][x] : ColorExample.WHITE.getColor();
-//    }
 
 
     public synchronized PixelCanvas getSnapshot() {

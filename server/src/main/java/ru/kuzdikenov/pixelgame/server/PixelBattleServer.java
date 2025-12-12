@@ -65,9 +65,9 @@ public class PixelBattleServer {
     }
 
     public static class Client implements Runnable {
-        private BufferedReader in;
-        private PrintWriter out;
-        private PixelBattleServer server;
+        private final BufferedReader in;
+        private final PrintWriter out;
+        private final PixelBattleServer server;
         private User user;
 
 

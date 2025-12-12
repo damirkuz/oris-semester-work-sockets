@@ -1,7 +1,5 @@
 package ru.kuzdikenov.pixelgame.client.interactserver;
 
-import ru.kuzdikenov.pixelgame.client.GameApplication;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -10,13 +8,10 @@ import java.net.Socket;
 
 public class GameClient {
 
-    private final GameApplication gameApplication;
-    private Socket socket;
-    private ClientHandler clientHandler;
+    private final ClientHandler clientHandler;
     private ClientThread clientThread;
 
-    public GameClient(GameApplication gameApplication) {
-        this.gameApplication = gameApplication;
+    public GameClient() {
         this.clientHandler = new ClientHandler();
     }
 
@@ -32,7 +27,7 @@ public class GameClient {
 
     public boolean connect(String host, int port) {
         try {
-            socket = new Socket(host, port);
+            Socket socket = new Socket(host, port);
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
 
@@ -44,28 +39,18 @@ public class GameClient {
         }
     }
 
-    public static class ClientThread implements Runnable {
-
-        private final BufferedReader in;
-        private final PrintWriter out;
-        private final GameClient gameClient;
-
-        public ClientThread(BufferedReader in, PrintWriter out, GameClient gameClient) {
-            this.in = in;
-            this.out = out;
-            this.gameClient = gameClient;
-        }
+    public record ClientThread(BufferedReader in, PrintWriter out, GameClient gameClient) implements Runnable {
 
         @Override
-        public void run() {
-            while (true) {
+            public void run() {
                 try {
-                    String line = in.readLine();
-                    gameClient.clientHandler.handle(this, line);
+                    String message;
+                    while ((message = in.readLine()) != null) {
+                        gameClient.clientHandler.handle(message);
+                    }
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
             }
         }
-    }
 }

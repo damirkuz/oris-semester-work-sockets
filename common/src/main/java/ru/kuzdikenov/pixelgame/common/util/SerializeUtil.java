@@ -77,13 +77,13 @@ public class SerializeUtil {
 
     public String packGame(Game game) {
         if (game == null) return "";
-        return game.getGameCode()
+        return game.gameCode()
                 + DefaultSettings.DELIMITER_LEVEL_3
-                + packUsers(game.getUsers())
+                + packUsers(game.users())
                 + DefaultSettings.DELIMITER_LEVEL_3
                 + packCanvas(game.getCanvas())
                 + DefaultSettings.DELIMITER_LEVEL_3
-                + game.getDuration();
+                + game.duration();
     }
 
     public Game unpackGame(String value) {

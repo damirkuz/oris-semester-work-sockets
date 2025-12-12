@@ -11,12 +11,12 @@ import ru.kuzdikenov.pixelgame.common.model.*;
 
 public class GameController extends BaseController<GameView> {
 
-    private ClientService clientService;
+    private final ClientService clientService;
     private String gameCode;
     private PixelBattleRenderer rendererField;
     private ColorExamplesRenderer colorExamplesRenderer;
     private MyColor nowPaintedColor;
-    private BooleanProperty gameFinished;
+    private final BooleanProperty gameFinished;
 
     public GameController(GameView view, ClientService clientService) {
         super(view);
@@ -30,7 +30,7 @@ public class GameController extends BaseController<GameView> {
     public void init() {
         view.getGameFinishedLabel().visibleProperty().bind(gameFinished);
         view.getGameFinishedLabel().managedProperty().bind(gameFinished);
-        view.getExitGameButton().setOnAction(event -> leftGame());
+        view.getExitGameButton().setOnAction(_ -> leftGame());
         view.getCanvas().setOnMouseClicked(
                 e -> paintPixelClicked(e.getX(), e.getY())
         );
@@ -59,7 +59,7 @@ public class GameController extends BaseController<GameView> {
 
 
     public void showGame(Game game) {
-        this.gameCode = game.getGameCode();
+        this.gameCode = game.gameCode();
         updateCanvas(game.getCanvas());
         gameApplication.setView(view);
     }
@@ -70,8 +70,8 @@ public class GameController extends BaseController<GameView> {
     }
 
     public void finishGame() {
-        view.getCanvas().setOnMouseClicked(e -> {return;});
-        view.getColorExampleCanvas().setOnMouseClicked(e -> {return;});
+        view.getCanvas().setOnMouseClicked(_ -> {});
+        view.getColorExampleCanvas().setOnMouseClicked(_ -> {});
         gameFinished.setValue(true);
     }
 }

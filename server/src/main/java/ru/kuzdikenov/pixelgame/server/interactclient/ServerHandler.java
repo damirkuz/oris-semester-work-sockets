@@ -19,15 +19,14 @@ import java.util.List;
 public class ServerHandler {
 
     private static final String DELIMITER = DefaultSettings.DELIMITER;
-    private static final String DELIMITER_ROOMS = DefaultSettings.DELIMITER_LEVEL_1;
 
     private final RoomService roomService;
     private final GameService gameService;
     private final UserSessionManager userSessionManager;
     private final ServerRequest serverRequest;
     private final RandomGenerator randomGenerator;
-    private MessageUtil messageUtil;
-    private SerializeUtil serializeUtil;
+    private final MessageUtil messageUtil;
+    private final SerializeUtil serializeUtil;
 
     public ServerHandler(RoomService roomService, GameService gameService, UserSessionManager userSessionManager, ServerRequest serverRequest, RandomGenerator randomGenerator) {
         this.roomService = roomService;
@@ -50,18 +49,18 @@ public class ServerHandler {
 
         switch (messageType) {
             case REGISTER -> handleRegister(client, line);
-            case CREATE_ROOM -> handleCreateRoom(client, line);
-            case GET_ACTUAL_ROOMS -> handleGetRooms(client, line);
+            case CREATE_ROOM -> handleCreateRoom(client);
+            case GET_ACTUAL_ROOMS -> handleGetRooms(client);
             case JOIN_ROOM -> handleJoinRoom(client, line);
             case LEFT_ROOM -> handleLeftRoom(client, line);
             case GET_ROOM_INFO -> handleGetRoomInfo(client, line);
-            case PAINT_PIXEL -> handlePaintPixel(client, line);
-            case START_GAME -> handleStartGame(client, line);
+            case PAINT_PIXEL -> handlePaintPixel(line);
+            case START_GAME -> handleStartGame(line);
             case LEFT_GAME -> handleLeftGame(client, line);
         }
     }
 
-    private void handlePaintPixel(PixelBattleServer.Client client, String line) {
+    private void handlePaintPixel(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         PaintPixelUpdateDto pixelDto = serializeUtil.unpackPaintedPixel(delimitedParser.getPart(1));
 
@@ -69,7 +68,7 @@ public class ServerHandler {
 
         if (canvas != null) {
             Game game = gameService.getGame(pixelDto.gameCode());
-            for (User user: game.getUsers()) {
+            for (User user: game.users()) {
                 UserSession userSession = userSessionManager.getSession(user.id());
                 serverRequest.sendCanvasUpdate(userSession.client(), canvas);
             }
@@ -111,12 +110,12 @@ public class ServerHandler {
         client.setUser(user);
     }
 
-    private void handleCreateRoom(PixelBattleServer.Client client, String line) {
+    private void handleCreateRoom(PixelBattleServer.Client client) {
         roomService.createRoom();
-        handleGetRooms(client, line);
+        handleGetRooms(client);
     }
 
-    private void handleGetRooms(PixelBattleServer.Client client, String line) {
+    private void handleGetRooms(PixelBattleServer.Client client) {
 
         List<RoomDto> roomDtos = roomService.getWaitingRoomList()
                 .stream()
@@ -138,7 +137,7 @@ public class ServerHandler {
         }
     }
 
-    private void handleStartGame(PixelBattleServer.Client client, String line) {
+    private void handleStartGame(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
 
@@ -148,7 +147,7 @@ public class ServerHandler {
 
 
         if (game != null) {
-            for (User user: game.getUsers()) {
+            for (User user: game.users()) {
                 UserSession userSession = userSessionManager.getSession(user.id());
                 serverRequest.sendGameInfo(userSession.client(), game);
             }

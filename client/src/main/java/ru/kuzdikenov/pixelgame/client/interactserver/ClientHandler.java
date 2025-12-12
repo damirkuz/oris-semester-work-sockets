@@ -11,7 +11,6 @@ import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class ClientHandler {
@@ -29,37 +28,37 @@ public class ClientHandler {
         this.serializeUtil = new SerializeUtil();
     }
 
-    public void handle(GameClient.ClientThread clientThread, String line) {
+    public void handle(String line) {
         MessageType messageType = messageUtil.getMessageType(line);
 
         switch (messageType) {
-            case SEND_ACTUAL_ROOMS -> handleSendRooms(clientThread, line);
-            case SEND_JOINED_ROOM -> handleJoinedRoom(clientThread, line);
-            case SEND_ROOM_INFO -> handleSendRoomInfo(clientThread, line);
-            case SEND_GAME_INFO -> handleSendGameInfo(clientThread, line);
-            case SEND_CANVAS_UPDATE -> handleSendCanvasUpdate(clientThread, line);
-            case SEND_GAME_FINISHED -> handleSendGameFinished(clientThread, line);
+            case SEND_ACTUAL_ROOMS -> handleSendRooms(line);
+            case SEND_JOINED_ROOM -> handleJoinedRoom(line);
+            case SEND_ROOM_INFO -> handleSendRoomInfo(line);
+            case SEND_GAME_INFO -> handleSendGameInfo(line);
+            case SEND_CANVAS_UPDATE -> handleSendCanvasUpdate(line);
+            case SEND_GAME_FINISHED -> handleSendGameFinished();
         }
     }
 
-    private void handleSendGameFinished(GameClient.ClientThread clientThread, String line) {
+    private void handleSendGameFinished() {
         clientService.gameFinished();
     }
 
-    private void handleSendCanvasUpdate(GameClient.ClientThread clientThread, String line) {
+    private void handleSendCanvasUpdate(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         PixelCanvas canvas = serializeUtil.unpackCanvas(delimitedParser.getPart(1));
         clientService.canvasUpdated(canvas);
     }
 
-    private void handleSendGameInfo(GameClient.ClientThread clientThread, String line) {
+    private void handleSendGameInfo(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         Game game = serializeUtil.unpackGame(delimitedParser.getPart(1));
 
         clientService.gameStarted(game);
     }
 
-    private void handleSendRooms(GameClient.ClientThread clientThread, String line) {
+    private void handleSendRooms(String line) {
 
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String rooms = delimitedParser.getPart(1);
@@ -70,13 +69,13 @@ public class ClientHandler {
         clientService.onRoomsUpdated(roomDtos);
     }
 
-    private void handleJoinedRoom(GameClient.ClientThread clientThread, String line) {
+    private void handleJoinedRoom(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         String roomCode = delimitedParser.getPart(1);
         clientService.userJoinedRoom(roomCode);
     }
 
-    private void handleSendRoomInfo(GameClient.ClientThread clientThread, String line) {
+    private void handleSendRoomInfo(String line) {
         DelimitedParser delimitedParser = new DelimitedParser(line, DELIMITER);
         RoomDto roomDto = serializeUtil.unpackRoom(delimitedParser.getPart(1));
 

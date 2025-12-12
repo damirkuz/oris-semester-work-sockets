@@ -23,22 +23,14 @@ public class GameApplication extends Application {
     private GameView gameView;
 
     private GameClient gameClient;
-    private ClientService clientService;
 
-    private ServerConnectController connectController;
-    private MenuController menuController;
-    private RoomController roomController;
-    private GameController gameController;
-
-
-    private Scene scene;
 
     public static void main(String[] args) {
         launch(args);
     }
 
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage stage) {
 
         ApplicationContext.setGameApplication(this);
 
@@ -47,29 +39,34 @@ public class GameApplication extends Application {
         roomView = new RoomView();
         gameView = new GameView();
 
-        gameClient = new GameClient(this);
-        ClientRequest clientRequest = new ClientRequest(gameClient);
-        clientService = new ClientService(clientRequest);
-
-        connectController = new ServerConnectController(serverConnectView, clientService);
-        menuController = new MenuController(menuView, clientService);
-        roomController = new RoomController(roomView, clientService);
-        gameController = new GameController(gameView, clientService);
-
-        clientService.setMenuController(menuController);
-        clientService.setRoomController(roomController);
-        clientService.setGameController(gameController);
+        gameClient = new GameClient();
+        ClientService clientService = getClientService();
 
         gameClient.getClientHandler().setClientService(clientService);
 
         root = new BorderPane();
-        scene = new Scene(root, 1000, 1000);
+        Scene scene = new Scene(root, 1000, 1000);
         stage.setTitle("Pixel Battle");
-        stage.setOnCloseRequest(event -> System.exit(0));
+        stage.setOnCloseRequest(_ -> System.exit(0));
         stage.setScene(scene);
         stage.show();
 
         setView(serverConnectView);
+    }
+
+    private ClientService getClientService() {
+        ClientRequest clientRequest = new ClientRequest(gameClient);
+        ClientService clientService = new ClientService(clientRequest);
+
+        ServerConnectController connectController = new ServerConnectController(serverConnectView, clientService);
+        MenuController menuController = new MenuController(menuView, clientService);
+        RoomController roomController = new RoomController(roomView, clientService);
+        GameController gameController = new GameController(gameView, clientService);
+
+        clientService.setMenuController(menuController);
+        clientService.setRoomController(roomController);
+        clientService.setGameController(gameController);
+        return clientService;
     }
 
     public void showMenu() {
@@ -80,21 +77,6 @@ public class GameApplication extends Application {
         root.setCenter(view.getView());
     }
 
-    public ServerConnectView getServerConnectView() {
-        return serverConnectView;
-    }
-
-    public MenuView getMenuView() {
-        return menuView;
-    }
-
-    public RoomView getRoomView() {
-        return roomView;
-    }
-
-    public GameView getGameView() {
-        return gameView;
-    }
 
     public GameClient getGameClient() {
         return gameClient;

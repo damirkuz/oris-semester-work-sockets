@@ -1,7 +1,6 @@
 package ru.kuzdikenov.pixelgame.client.render;
 
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import ru.kuzdikenov.pixelgame.common.model.ColorExample;
 import ru.kuzdikenov.pixelgame.common.model.MyColor;
 

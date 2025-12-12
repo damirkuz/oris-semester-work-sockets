@@ -8,7 +8,7 @@ import ru.kuzdikenov.pixelgame.common.model.User;
 
 public class RoomController extends BaseController<RoomView> {
 
-    private ClientService clientService;
+    private final ClientService clientService;
     private String roomCode;
 
     public RoomController(RoomView view, ClientService clientService) {
@@ -19,8 +19,8 @@ public class RoomController extends BaseController<RoomView> {
 
     @Override
     public void init() {
-        view.getBackToMenuButton().setOnAction(e -> leftRoom());
-        view.getStartGameButton().setOnAction(e -> clientService.startGame(roomCode));
+        view.getBackToMenuButton().setOnAction(_ -> leftRoom());
+        view.getStartGameButton().setOnAction(_ -> clientService.startGame(roomCode));
     }
 
     public void showRoom(String roomCode) {

@@ -36,9 +36,7 @@ public class GameService {
 
         activeGames.put(gameCode, game);
 
-        timerService.startTimer(gameCode, game.getDuration(), () -> {
-            finishGame(gameCode);
-        });
+        timerService.startTimer(gameCode, game.duration(), () -> finishGame(gameCode));
 
         return game;
     }
@@ -46,7 +44,7 @@ public class GameService {
     public void userLeftGame(String gameCode, User user) {
         Game game = getGame(gameCode);
         if (game != null) {
-            game.getUsers().remove(user);
+            game.users().remove(user);
         }
     }
 
@@ -66,7 +64,7 @@ public class GameService {
     private void finishGame(String gameCode) {
         Game game = getGame(gameCode);
         activeGames.remove(gameCode);
-        for (User user: game.getUsers()) {
+        for (User user: game.users()) {
             UserSession session = userSessionManager.getSession(user.id());
             serverRequest.sendGameFinish(session.client());
         }

@@ -23,7 +23,4 @@ public abstract class BaseRenderer {
 
     public abstract void draw();
 
-    public GraphicsContext getGraphicsContext() {
-        return gc;
-    }
 }

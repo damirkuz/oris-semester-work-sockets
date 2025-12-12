@@ -10,7 +10,7 @@ public enum ColorExample {
     WHITE (new MyColor(255, 255, 255)),
     BLACK (new MyColor(0, 0, 0));
 
-    private MyColor color;
+    private final MyColor color;
 
     ColorExample(MyColor color) {
         this.color = color;

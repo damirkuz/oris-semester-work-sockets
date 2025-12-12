@@ -4,7 +4,6 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import ru.kuzdikenov.pixelgame.client.interactserver.ClientService;
 import ru.kuzdikenov.pixelgame.client.view.ServerConnectView;
-import ru.kuzdikenov.pixelgame.common.model.User;
 
 public class ServerConnectController extends BaseController<ServerConnectView> {
 
@@ -20,7 +19,7 @@ public class ServerConnectController extends BaseController<ServerConnectView> {
 
     @Override
     public void init() {
-        view.getConnectButton().setOnAction(event -> onConnectClicked());
+        view.getConnectButton().setOnAction(_ -> onConnectClicked());
         view.getErrorLabel().visibleProperty().bind(hasConnectionError);
         view.getErrorLabel().managedProperty().bind(hasConnectionError);
     }

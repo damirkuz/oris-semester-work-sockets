@@ -1,16 +1,14 @@
 package ru.kuzdikenov.pixelgame.common.model;
 
 import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
-import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public class Room {
-    private Set<User> users;
-    private String roomCode;
+    private final Set<User> users;
+    private final String roomCode;
 
     public Room(String roomCode) {
         this.users = new HashSet<>();

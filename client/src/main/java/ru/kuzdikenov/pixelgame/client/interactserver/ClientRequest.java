@@ -1,19 +1,16 @@
 package ru.kuzdikenov.pixelgame.client.interactserver;
 
 import ru.kuzdikenov.pixelgame.common.dto.PaintPixelUpdateDto;
-import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 import ru.kuzdikenov.pixelgame.common.util.MessageUtil;
 import ru.kuzdikenov.pixelgame.common.util.SerializeUtil;
 
 public class ClientRequest {
 
-    private static final String DELIMITER = DefaultSettings.DELIMITER;
-
     private final GameClient gameClient;
 
-    private MessageUtil messageUtil;
-    private SerializeUtil serializeUtil;
+    private final MessageUtil messageUtil;
+    private final SerializeUtil serializeUtil;
 
     public ClientRequest(GameClient gameClient) {
         this.gameClient = gameClient;

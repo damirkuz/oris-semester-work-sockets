@@ -9,8 +9,8 @@ import ru.kuzdikenov.pixelgame.server.PixelBattleServer;
 
 public class ServerRequest {
 
-    private MessageUtil messageUtil;
-    private SerializeUtil serializeUtil;
+    private final MessageUtil messageUtil;
+    private final SerializeUtil serializeUtil;
 
     public ServerRequest() {
         this.messageUtil = new MessageUtil();

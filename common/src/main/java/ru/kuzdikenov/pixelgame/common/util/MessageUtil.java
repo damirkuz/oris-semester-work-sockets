@@ -1,7 +1,6 @@
 package ru.kuzdikenov.pixelgame.common.util;
 
 
-import ru.kuzdikenov.pixelgame.common.dto.RoomDto;
 import ru.kuzdikenov.pixelgame.common.interaction.DefaultSettings;
 import ru.kuzdikenov.pixelgame.common.interaction.MessageType;
 

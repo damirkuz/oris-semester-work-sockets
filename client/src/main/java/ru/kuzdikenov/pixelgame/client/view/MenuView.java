@@ -24,7 +24,7 @@ public class MenuView extends BaseView {
     private Consumer<RoomDto> enterRoomHandler;
 
     public Parent createView() {
-        listView.setCellFactory(lv -> new ListCell<RoomDto>() {
+        listView.setCellFactory(_ -> new ListCell<>() {
             @Override
             protected void updateItem(RoomDto room, boolean empty) {
                 super.updateItem(room, empty);
@@ -45,16 +45,12 @@ public class MenuView extends BaseView {
         Label roomCode = new Label(room.roomCode());
         Label online = new Label("Онлайн: " + room.users().size());
         Button enter = new Button("Войти");
-        enter.setOnAction(event -> enterRoomHandler.accept(room));
+        enter.setOnAction(_ -> enterRoomHandler.accept(room));
         return new HBox(5, roomCode, online, enter);
     }
 
     public ObservableList<RoomDto> getRooms() {
         return rooms;
-    }
-
-    public ListView<RoomDto> getListView() {
-        return listView;
     }
 
     public Button getCreateRoomButton() {
